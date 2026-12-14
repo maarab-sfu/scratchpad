@@ -41,8 +41,8 @@ The target is the human score. Earlier systems report 75% ([WordRecorder](https:
 ## Steps
 
 - [x] **1. Setup.** Repository, environment, and tests on every push.
-- [ ] **2. Data check and baselines.** Confirm what each dataset contains, and score a guesser that never listens. *Done, except for listening to the benchmark's recordings, which needs access.*
-- [ ] **3. Rough version, end to end.** Basic synthetic sound, a small letter model, and a first test on real letters.
+- [x] **2. Data check and baselines.** Confirm what each dataset contains, and score a guesser that never listens.
+- [x] **3. Rough version, end to end.** Basic synthetic sound, a small letter model, and a first test on real letters. *Passed the checkpoint below.*
 - [ ] **4. Better sound, then words.** Match the synthetic sound to real clips, then read whole words with a word list.
 - [ ] **5. Experiments.** An ablation table showing what each piece adds, with error margins.
 - [ ] **6. Write-up and demo.** A results page, and a browser demo that plays clips and shows the model's guesses.
@@ -52,4 +52,8 @@ The target is the human score. Earlier systems report 75% ([WordRecorder](https:
 
 The letter model should get **at least 7 of the 67 real capitals** right. Guessing gets about 2.6, and reaches 7 by luck 1.4% of the time.
 
-If it can't, the fallback is to fine-tune on two of the benchmark's three writers and test on the third. No test recording is heard in training that way, because each writing style comes from a different person.
+**Passed.** The first version got 11 right, which guessing does with probability 0.00005. Two later versions with a more realistic simulator got 10 and 9, a difference too small to mean anything with 67 letters ([scores](../results/first_letter_models.json)).
+
+Three controls show the model listens to the right things. On synthetic sound from new writers, it names 64% of capitals. With only the rhythm left in the sound (when the pen lands and lifts), that drops to 24%. Trained on wrong labels, it drops to 5%, close to guessing.
+
+If it had failed, the fallback was to fine-tune on two of the benchmark's three writers and test on the third. No test recording is heard in training that way, because each writing style comes from a different person.

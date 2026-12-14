@@ -28,7 +28,7 @@ FSD_SPLITS = {
 
 def get(url: str, start: int | None = None, end: int | None = None, tries: int = 6) -> bytes:
     """Fetch a URL, or the bytes from `start` up to but not including `end`."""
-    request = urllib.request.Request(url, headers={"User-Agent": "scratchpad-research"})
+    request = urllib.request.Request(url)
     if start is not None:
         request.add_header("Range", f"bytes={start}-{end - 1}")
     for attempt in range(tries):

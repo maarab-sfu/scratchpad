@@ -6,7 +6,20 @@ A pen scratching on paper gives away when each stroke starts, stops, speeds up a
 
 The twist is the training data. There is no large public collection of pen recordings with transcripts, so the model learns only from **synthetic pen sounds**, generated from public datasets of real pen movements. It is then tested on **real recordings** of people it has never heard.
 
-> **Status: just started.** See the [plan](docs/PLAN.md) for what's done and what's next.
+> **Status: work in progress.** The first model can tell some real letters apart after training on synthetic sound alone. See the [plan](docs/PLAN.md) for what's next.
+
+## First result
+
+The first letter model named **11 of 67 real capital letters** correctly. Guessing gets 2 or 3, and would do this well about once in 20,000 tries. It had never heard a real pen.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/real_vs_synthetic_dark.png">
+  <img alt="Spectrograms of the capitals O, T, X, K, H and E. The top row shows real pen recordings, the bottom row synthetic ones. Strokes show up as vertical bands in both." src="docs/img/real_vs_synthetic_light.png">
+</picture>
+
+*The same six capitals written with a real pen (top) and by the simulator (bottom). Each vertical band is a stroke, and the gaps are the pen moving through the air. The model only ever trains on sounds like the bottom row.*
+
+It is still far from reliable. On synthetic capitals from new writers it gets 63% right, so most of what it learns doesn't carry over to real recordings yet.
 
 ## How it's tested
 
@@ -27,13 +40,16 @@ The benchmark is never used for training. Its 3,497 words are stitched together 
 
 ## Setup
 
-Needs Python 3.11 or newer. Install PyTorch first, choosing the build for your hardware from [pytorch.org](https://pytorch.org/get-started/locally/). Then:
+Needs Python 3.11 or newer, and [ffmpeg](https://ffmpeg.org/download.html) to read the benchmark's recordings. Install PyTorch first, choosing the build for your hardware from [pytorch.org](https://pytorch.org/get-started/locally/). Then:
 
 ```
 pip install -e ".[dev]"
 pytest
 python -m scratchpad.download    # open datasets, about 100 MB
 python -m scratchpad.baselines   # the "guessing without listening" row
+python -m scratchpad.texture     # measure how real pens sound
+python -m scratchpad.train --name letters --sound measured    # about 6 minutes on a desktop GPU
+python -m scratchpad.evaluate --name letters                  # needs the benchmark, see docs/DATA.md
 ```
 
 ## More detail

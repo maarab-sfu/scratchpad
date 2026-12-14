@@ -13,6 +13,9 @@ This repository contains no datasets. Everything is downloaded into `data/`, whi
 
 1. Sign in to Hugging Face and accept the terms on the dataset page.
 2. Run `hf auth login` in a terminal and paste a read token when asked.
+3. Run `python -m scratchpad.benchmark`. It fetches the letters and one-take words (about 600 MB).
+
+Most of these files are named `.mp3` but are really WebM or MP4 videos with a sound track, so ordinary MP3 readers can't open them. This project reads them with ffmpeg.
 
 ## What the Unwritten Benchmark contains
 

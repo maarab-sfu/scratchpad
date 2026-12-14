@@ -1,0 +1,53 @@
+{
+  "note": "Letter models trained on synthetic sound only, then tested on the benchmark's 67 real capitals. Guessing gets 2.6 right. 'rough' used an earlier version of the simulator, in which the background sometimes drowned out the pen.",
+  "rough": {
+    "what": "first version, 6,000 steps",
+    "real capitals": {
+      "recordings": 67,
+      "right": 11,
+      "chance of doing this well by guessing": 4.8e-05,
+      "top 5 (%)": 32.8,
+      "right by style": {
+        "standard": "5 of 26",
+        "cursive": "2 of 25",
+        "retrace": "4 of 16"
+      }
+    },
+    "synthetic capitals by new writers, top 1 (%)": 63.0
+  },
+  "base": {
+    "what": "random pen sounds, 3,000 steps",
+    "real capitals": {
+      "recordings": 67,
+      "right": 10,
+      "chance of doing this well by guessing": 0.00024,
+      "top 5 (%)": 37.3,
+      "right by style": {
+        "standard": "5 of 26",
+        "cursive": "2 of 25",
+        "retrace": "3 of 16"
+      }
+    },
+    "synthetic capitals by new writers, top 1 (%)": 64.4
+  },
+  "measured": {
+    "what": "pen sounds borrowed from real clips, 3,000 steps",
+    "real capitals": {
+      "recordings": 67,
+      "right": 9,
+      "chance of doing this well by guessing": 0.001,
+      "top 5 (%)": 40.3,
+      "right by style": {
+        "standard": "6 of 26",
+        "cursive": "1 of 25",
+        "retrace": "2 of 16"
+      }
+    },
+    "synthetic capitals by new writers, top 1 (%)": 62.5
+  },
+  "controls on synthetic capitals by new writers, top 1 (%)": {
+    "all cues": 63.7,
+    "only the rhythm of landing and lifting": 24.1,
+    "trained on wrong labels": 4.7
+  }
+}

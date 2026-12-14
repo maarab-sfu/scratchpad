@@ -1,17 +1,21 @@
-"""What the Unwritten Benchmark contains, read from its public file list.
+"""The Unwritten Benchmark: what it contains, and how to load its recordings.
 
-Only file names are used here. Downloading the recordings needs an account that has accepted the
-dataset's terms (see docs/DATA.md).
+Listing the contents needs only the public file names. Downloading the recordings needs an account
+that has accepted the dataset's terms (see docs/DATA.md).
 """
 
 import json
 import re
+import subprocess
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+
 REPO = "RiRi-y/unwritten-benchmark"
 REVISION = "871b9c8bf44c1c6ec7ec3e91a16eb3a38e00c380"
+ROOT = Path("data/unwritten")
 STYLES = ("standard", "cursive", "retrace")  # each style was written by a different person
 
 _PATTERNS = (
@@ -45,7 +49,7 @@ def parse_path(path: str) -> Recording | None:
     return None
 
 
-def list_files(cache: Path = Path("data/unwritten/files.json")) -> list[str]:
+def list_files(cache: Path = ROOT / "files.json") -> list[str]:
     """Names of all files in the dataset, fetched once and then cached."""
     if not cache.exists():
         url = f"https://huggingface.co/api/datasets/{REPO}/revision/{REVISION}"
@@ -60,3 +64,27 @@ def recordings(files: list[str] | None = None) -> list[Recording]:
     """Every audio recording in the benchmark."""
     names = list_files() if files is None else files
     return [r for r in map(parse_path, names) if r is not None]
+
+
+def download(root: Path = ROOT) -> None:
+    """Fetch the letters and the one-take words, as audio only (about 600 MB)."""
+    from huggingface_hub import snapshot_download
+
+    wanted = ["Letters/**/*.mp3", "Live_Words/**/*.mp3", "README.md"]
+    snapshot_download(
+        REPO, repo_type="dataset", revision=REVISION, local_dir=root, allow_patterns=wanted
+    )
+
+
+def load_audio(path: Path, rate: int) -> np.ndarray:
+    """Decode a recording to mono samples between -1 and 1, using ffmpeg.
+
+    Most files named .mp3 are really WebM or MP4 videos, so ordinary MP3 readers can't open them.
+    """
+    command = ["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(rate)]
+    done = subprocess.run([*command, "-f", "f32le", "-"], capture_output=True, check=True)
+    return np.frombuffer(done.stdout, np.float32).copy()
+
+
+if __name__ == "__main__":
+    download()
