@@ -1,0 +1,8 @@
+{
+  "slowing in curves (beta)": {
+    "UCI, timing known": 0.309,
+    "UJI, if points are evenly spaced in time": 0.285,
+    "UJI, with timing erased (control)": 0.085
+  },
+  "UJI points per second, if both groups write equally fast": 94
+}

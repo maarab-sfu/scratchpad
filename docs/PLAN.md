@@ -10,12 +10,14 @@ People can match pen-friction sounds to drawn shapes when the sound follows the 
 
 | Use | Dataset | What it has |
 |---|---|---|
-| Letter shapes and pen speed | UJI Pen Characters v2 | 60 writers, every letter twice |
+| Letter shapes and pen speed | UJI Pen Characters v2 | 60 writers, every letter twice. Pen speed is recovered from hidden timing (see below) |
 | Pen force | UCI Character Trajectories | 2,858 letters from one writer, with pen force at 200 Hz |
 | Real pen texture | FSDKaggle2018, "Writing" class | 299 clips, no transcripts |
 | Testing only | Unwritten Benchmark | 136 real letter recordings and 103 real words, 3 writers |
 
 Licences and download steps are in [DATA.md](DATA.md).
+
+**Hidden timing in UJI.** Its notes say no timing was recorded, but the points were captured at a steady rate, so the gap between points gives the pen's speed. The evidence is that people slow down in tight curves in a regular way (speed ~ curvature^-β). UJI shows β = 0.29, close to the 0.31 measured in UCI, where timing is known. Erasing the timing drops it to 0.09 ([experiment](../experiments/uji_timing.py)). Only the time between strokes is missing.
 
 ## Ground rules
 
@@ -28,18 +30,18 @@ Licences and download steps are in [DATA.md](DATA.md).
 
 | | Stitched words | One-take words |
 |---|---|---|
+| Guessing without listening | 12.93% | 8.11% (95% interval 5.7 to 10.7) |
 | Best AI model in the paper (Gemini 2.5 Pro) | 10.04% | 13.15% |
-| Guessing without listening | measured in step 2 | measured in step 2 |
 | People | 19.47% | not reported |
 
-Source: [the benchmark paper](https://riri-y.github.io/unwritten-benchmark/ub_fff.pdf), tables 1 and 3.
+The guesser knows only the word's length and which letters are common in English (`python -m scratchpad.baselines`). Depending on how many English words it learns from, it scores 12.5 to 13.0% on stitched words and 8.1 to 13.3% on one-take words. The other scores are from [the benchmark paper](https://riri-y.github.io/unwritten-benchmark/ub_fff.pdf), tables 1 and 3.
 
 The target is the human score. Earlier systems report 75% ([WordRecorder](https://ubiot.ustc.edu.cn/2023/0313/c32701a594840/page.htm)) and 93% ([WritingRecorder](https://doi.org/10.1145/3397334)) for new users, but on their own recordings. No public copy of that data turned up, so this project makes no state-of-the-art claim.
 
 ## Steps
 
 - [x] **1. Setup.** Repository, environment, and tests on every push.
-- [ ] **2. Data check and baselines.** Confirm what each dataset contains, and score a guesser that never listens.
+- [ ] **2. Data check and baselines.** Confirm what each dataset contains, and score a guesser that never listens. *Done, except for listening to the benchmark's recordings, which needs access.*
 - [ ] **3. Rough version, end to end.** Basic synthetic sound, a small letter model, and a first test on real letters.
 - [ ] **4. Better sound, then words.** Match the synthetic sound to real clips, then read whole words with a word list.
 - [ ] **5. Experiments.** An ablation table showing what each piece adds, with error margins.

@@ -1,0 +1,62 @@
+{
+  "metric": "Ordered Letter Accuracy (%), audio only, word length known",
+  "stitched": {
+    "words": 3497,
+    "Guessing without listening": {
+      "all": 12.93,
+      "standard": 13.45,
+      "cursive": 13.45,
+      "retrace": 9.43
+    },
+    "Gemini 2.5 Pro": {
+      "all": 10.04,
+      "standard": 10.04,
+      "cursive": 9.56,
+      "retrace": 11.69
+    },
+    "People": {
+      "all": 19.47,
+      "standard": 24.6,
+      "cursive": 21.02,
+      "retrace": 13.09
+    }
+  },
+  "one_take": {
+    "words": 103,
+    "Guessing without listening": {
+      "all": 8.11,
+      "standard": 4.13,
+      "cursive": 10.39,
+      "retrace": 6.73,
+      "95% interval": [
+        5.7,
+        10.7
+      ]
+    },
+    "Gemini 2.5 Pro": {
+      "all": 13.15
+    }
+  },
+  "if the guesser learned from a different number of words per length": {
+    "150": {
+      "stitched": 12.49,
+      "one_take": 12.69
+    },
+    "250": {
+      "stitched": 13.01,
+      "one_take": 13.27
+    },
+    "500": {
+      "stitched": 12.93,
+      "one_take": 8.11
+    },
+    "1000": {
+      "stitched": 13.03,
+      "one_take": 9.08
+    },
+    "2000": {
+      "stitched": 13.03,
+      "one_take": 8.83
+    }
+  }
+}

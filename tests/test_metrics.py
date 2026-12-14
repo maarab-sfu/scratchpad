@@ -1,6 +1,7 @@
+import numpy as np
 import pytest
 
-from scratchpad.metrics import mean_ola, ordered_letter_accuracy
+from scratchpad.metrics import clustered_ci, mean_ola, ordered_letter_accuracy
 
 
 def test_example_from_the_benchmark_paper():
@@ -16,8 +17,8 @@ def test_short_guess_loses_the_missing_positions():
     assert ordered_letter_accuracy("word", "wo") == 0.5
 
 
-def test_extra_letters_are_ignored():
-    assert ordered_letter_accuracy("is", "isle") == 1
+def test_padding_a_guess_does_not_help():
+    assert ordered_letter_accuracy("is", "isle") == 0.5
 
 
 def test_words_count_equally_whatever_their_length():
@@ -29,3 +30,11 @@ def test_bad_input_is_rejected():
         ordered_letter_accuracy("", "a")
     with pytest.raises(ValueError):
         mean_ola(["a"], [])
+
+
+def test_repeated_recordings_do_not_shrink_the_error_margin():
+    rng = np.random.default_rng(0)
+    correct = rng.integers(0, 2, size=40).astype(float)  # 40 recordings, right or wrong
+    once = clustered_ci(correct, range(40))
+    hundred_times = clustered_ci(np.repeat(correct, 100), np.repeat(range(40), 100))
+    assert hundred_times == pytest.approx(once)
