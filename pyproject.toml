@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scratchpad"
+description = "Reading handwriting from the sound of a pen on paper, trained only on synthetic pen sounds"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohammad-Amin Arab" }]
+dynamic = ["version"]
+dependencies = [
+    "huggingface_hub>=0.30",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "soundfile>=0.12",
+    "torch>=2.7",
+    "wordfreq>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.urls]
+Repository = "https://github.com/maarab-sfu/scratchpad"
+
+[tool.setuptools.dynamic]
+version = { attr = "scratchpad.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY", "RUF"]

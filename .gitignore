@@ -1,0 +1,32 @@
+# Local notes, not part of the public project
+/CLAUDE.md
+/CLAUDE.local.md
+/.claude/
+/research-brief.md
+
+# Datasets are downloaded, never committed (see docs/DATA.md)
+/data/
+
+# Trained weights and run logs
+/runs/
+*.pt
+*.ckpt
+
+# Secrets
+.env
+*.token
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
