@@ -1,0 +1,83 @@
+{
+  "note": "Bits heard per letter on the 67 real capitals. 4.7 is perfect.",
+  "final models (step 4)": {
+    "runs": "final4k",
+    "gate": false,
+    "each seed": [
+      0.81,
+      0.67,
+      0.55
+    ],
+    "mean": 0.68
+  },
+  "final models, gate when reading": {
+    "runs": "final4k",
+    "gate": true,
+    "each seed": [
+      1.01,
+      0.82,
+      0.87
+    ],
+    "mean": 0.9
+  },
+  "hand sound": {
+    "runs": "hand4k",
+    "gate": false,
+    "each seed": [
+      0.71,
+      0.66,
+      0.61
+    ],
+    "mean": 0.66
+  },
+  "hand sound, gate when reading": {
+    "runs": "hand4k",
+    "gate": true,
+    "each seed": [
+      0.99,
+      0.98,
+      0.97
+    ],
+    "mean": 0.98
+  },
+  "hand sound, gate in training and reading": {
+    "runs": "gated4k",
+    "gate": true,
+    "each seed": [
+      0.78,
+      0.75,
+      0.74
+    ],
+    "mean": 0.76
+  },
+  "changes": {
+    "gate when reading": {
+      "change": 0.22,
+      "95% interval": [
+        0.07,
+        0.37
+      ]
+    },
+    "hand sound": {
+      "change": -0.02,
+      "95% interval": [
+        -0.1,
+        0.06
+      ]
+    },
+    "hand sound, both gated": {
+      "change": 0.08,
+      "95% interval": [
+        -0.01,
+        0.17
+      ]
+    },
+    "gate in training too": {
+      "change": -0.22,
+      "95% interval": [
+        -0.38,
+        -0.06
+      ]
+    }
+  }
+}

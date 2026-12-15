@@ -2,10 +2,20 @@
 
 Every frequency band is rescaled by its own quiet and loud levels. That removes most of what differs
 between pens, desks and microphones, and keeps the rhythm of the writing.
+
+Real recordings can also be gated: whatever is heard between strokes is set to quiet. The hand, the
+paper and the room make sounds there that the simulator doesn't, and they mislead the model
+(experiments/sound_gap.py).
 """
 
-import torch
+from itertools import pairwise
 
+import numpy as np
+import torch
+from scipy.ndimage import gaussian_filter1d
+from torch import nn
+
+from scratchpad.movement import FRAME_RATE
 from scratchpad.sound import BINS, FFT, HOP, RATE
 
 BANDS = 40
@@ -45,8 +55,54 @@ def features(audio: torch.Tensor, least_range: float = 12.0) -> torch.Tensor:
     return ((level - quiet) / (loud - quiet).clamp(min=least_range)).clamp(-0.5, 1.5)
 
 
+def loudness(audio: np.ndarray, frames: int, rate: int) -> np.ndarray:
+    """Level in dB of the higher frequencies, where pens scratch."""
+    size = RATE // rate
+    sharp = np.pad(np.diff(audio, prepend=0), (0, frames * size))[: frames * size]
+    power = (sharp.reshape(frames, size) ** 2).mean(1)
+    return 10 * np.log10(gaussian_filter1d(power, 0.015 * rate) + 1e-12)
+
+
+def pen_down(level: np.ndarray) -> np.ndarray:
+    """Whether the pen can be heard, ignoring gaps under 60 ms and clicks under 30 ms."""
+    low, high = np.percentile(level, [5, 95])
+    down = level > low + 0.35 * (high - low)
+    for state, shortest in ((False, 0.06), (True, 0.03)):
+        edges = np.flatnonzero(np.diff(np.r_[-1, down.astype(int), -1]))
+        for start, end in pairwise(edges):
+            if down[start] == state and end - start < shortest * FRAME_RATE:
+                down[start:end] = not state
+    return down
+
+
+def gate(x: torch.Tensor, audio: torch.Tensor) -> torch.Tensor:
+    """Set what is heard between strokes to quiet, in a batch of features (batch, BANDS, frames).
+
+    Works out the same loudness as `loudness`, but on the device, and leaves only the short
+    level of each frame for the processor to find the strokes in.
+    """
+    frames, size = x.shape[-1], RATE // FRAME_RATE
+    sharp = torch.diff(audio, dim=-1, prepend=audio[..., :1] * 0)
+    sharp = nn.functional.pad(sharp, (0, frames * size))[..., : frames * size]
+    power = (sharp.view(len(audio), frames, size) ** 2).mean(-1)
+    sigma = 0.015 * FRAME_RATE
+    reach = int(4 * sigma + 0.5)
+    taps = torch.arange(-reach, reach + 1, device=audio.device, dtype=power.dtype)
+    kernel = torch.exp(-0.5 * (taps / sigma) ** 2)
+    edges = (power[:, :reach].flip(-1), power, power[:, -reach:].flip(-1))  # as scipy's "reflect"
+    smooth = nn.functional.conv1d(
+        torch.cat(edges, -1)[:, None], (kernel / kernel.sum())[None, None]
+    )
+    level = (10 * torch.log10(smooth[:, 0] + 1e-12)).double().cpu().numpy()
+    writing = torch.from_numpy(np.stack([pen_down(row) for row in level])).to(x.device)
+    return torch.where(writing[:, None], x, x.clamp(max=0))
+
+
 def recording_features(
-    audio: torch.Tensor, frames: int | None = None, rng: torch.Generator | None = None
+    audio: torch.Tensor,
+    frames: int | None = None,
+    rng: torch.Generator | None = None,
+    gate: bool = False,
 ) -> torch.Tensor:
     """Features of one real recording, (samples,) to (BANDS, frames).
 
@@ -56,7 +112,12 @@ def recording_features(
     """
     chunks = audio[: len(audio) // HOP * HOP].view(-1, HOP)
     audible = chunks.abs().amax(1) > 1e-4
-    x = features(chunks[audible].flatten()[None])[0]
+    kept = chunks[audible].flatten()
+    x = features(kept[None])[0]
+    if gate:
+        level = loudness(kept.double().cpu().numpy(), x.shape[1], FRAME_RATE)
+        writing = torch.from_numpy(pen_down(level)).to(x.device)
+        x[:, ~writing] = x[:, ~writing].clamp(max=0)
     missing = 0 if frames is None else frames - x.shape[1]
     if missing <= 0:
         return x[:, :frames]

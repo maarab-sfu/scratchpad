@@ -2,18 +2,27 @@ import numpy as np
 import pytest
 import torch
 
-from scratchpad.features import BANDS, band_filters, features, recording_features, spectrogram
+from scratchpad.features import (
+    BANDS,
+    band_filters,
+    features,
+    gate,
+    recording_features,
+    spectrogram,
+)
 from scratchpad.movement import COLUMNS, LAND, LIFT, SPEED, TOUCH, letter_movement, place, steady
 from scratchpad.pens import PenLetter
 from scratchpad.sound import (
     BINS,
     HOP,
+    in_the_air,
     octaves,
     points_to_bins,
     power,
     random_settings,
     render,
     waver,
+    with_hand,
 )
 
 
@@ -157,3 +166,56 @@ def test_digital_silence_is_ignored_in_real_recordings():
     b = recording_features(padded, 800, torch.Generator().manual_seed(0))
     assert a.shape == b.shape == (BANDS, 800)
     torch.testing.assert_close(a, b, atol=0.15, rtol=0)
+
+
+def two_strokes() -> torch.Tensor:
+    """Silence, a stroke, 40 frames in the air, another stroke, silence: (1, frames, COLUMNS)."""
+    m = torch.zeros(1, 140, COLUMNS)
+    for start, end in ((10, 50), (90, 130)):
+        m[0, start:end, TOUCH] = 1
+        m[0, start:end, SPEED] = 50
+        m[0, start, LAND] = m[0, end - 1, LIFT] = 1
+    return m
+
+
+def test_the_hand_moves_only_between_strokes():
+    air = in_the_air(two_strokes())[0]
+    assert air[:50].sum() == 0 and air[90:].sum() == 0  # not before, during or after the strokes
+    assert air[50:90].argmax() in (19, 20)  # fastest halfway
+    assert air.max() == pytest.approx(1, abs=0.01)
+
+
+def test_the_hand_is_heard_only_when_asked():
+    m = two_strokes()
+    s = random_settings(1, torch.Generator().manual_seed(0))
+    s.echo_level[:] = -300
+    s.tap[:] = -300
+    without = power(m, s)[0]
+    s = with_hand(s, torch.Generator().manual_seed(0))
+    s.hand[:], s.hand_tilt[:] = -20, 0
+    added = power(m, s)[0] - without
+    assert added[:, :50].abs().max() < 1e-6 * without.max()  # nothing outside the gap
+    assert added[:, 90:].abs().max() < 1e-6 * without.max()
+    # Halfway through the gap, the hand sounds like the pen at its usual speed, 20 dB down.
+    expected = 10 ** ((s.friction[0] - 20) / 10)
+    assert torch.allclose(added[:, 69:71].mean(1), expected, rtol=0.05)
+
+
+def test_the_gate_quiets_only_the_gaps():
+    rng = torch.Generator().manual_seed(0)
+    quiet, loud = 0.01 * torch.randn(9600, generator=rng), torch.randn(3200, generator=rng)
+    audio = torch.cat([quiet, loud, quiet, loud, quiet])  # gaps of 0.3 s, strokes of 0.1 s
+    plain, gated = recording_features(audio), recording_features(audio, gate=True)
+    stroke, gap = slice(62, 78), slice(95, 125)  # frames well inside each part
+    assert torch.equal(gated[:, stroke], plain[:, stroke])
+    assert gated[:, gap].max() <= 0 < plain[:, gap].max()
+
+
+def test_training_is_gated_like_real_recordings():
+    rng = torch.Generator().manual_seed(1)
+    parts = [0.01 * torch.randn(9600, generator=rng), torch.randn(3200, generator=rng)] * 2
+    audio = torch.cat([*parts, 0.01 * torch.randn(9600, generator=rng)])
+    batch = torch.stack([audio, audio.flip(0)])
+    together = gate(features(batch), batch)
+    for row, one in zip(together, batch, strict=True):
+        assert torch.allclose(row, recording_features(one, gate=True))

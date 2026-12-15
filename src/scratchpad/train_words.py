@@ -13,12 +13,12 @@ import numpy as np
 import torch
 from torch import nn
 
-from scratchpad.features import features
+from scratchpad.features import features, gate
 from scratchpad.metrics import ordered_letter_accuracy
 from scratchpad.model import BLANK, FRAMES_PER_STEP, LETTERS, WordNet
 from scratchpad.pens import PenLetter, load_uji
 from scratchpad.school import pupils
-from scratchpad.sound import HOP, random_settings, render
+from scratchpad.sound import HOP, random_settings, render, with_hand
 from scratchpad.texture import load_library, measured_settings
 from scratchpad.wordlist import WordTree, common_words
 from scratchpad.writing import Pages
@@ -30,6 +30,7 @@ INGREDIENTS = {
     "taps": "the sound of the pen landing and lifting",
     "wavering": "changes in loudness and tone colour that the movement doesn't explain",
     "pens": "pen sounds borrowed from real clips, instead of made-up ones",
+    "hand": "the hand brushing the paper while it carries the pen between strokes",
 }
 
 
@@ -44,6 +45,7 @@ class Config:
     without: str = ""  # leave something out, to see what it adds: one of INGREDIENTS
     writers: int = 0  # train on this many writers; 0 means all except those held out
     everyone: bool = False  # for the final model: also learn from the test writers
+    gate: bool = False  # quiet the gaps between strokes, as real recordings are when read
     workers: int = 6
 
 
@@ -64,10 +66,12 @@ def split_writers(samples: list[PenLetter], config: Config) -> dict[str, list[Pe
     return split
 
 
-def listen_to(movement, volume, conditions, rng) -> torch.Tensor:
-    """Features of synthetic writing."""
+def listen_to(movement, volume, conditions, rng, gated: bool = False) -> torch.Tensor:
+    """Features of synthetic writing, gated like real recordings if asked."""
     audio = render(movement, conditions(len(movement)), rng)
-    return features(audio * (10 ** (volume / 20)).repeat_interleave(HOP, 1))
+    audio = audio * (10 ** (volume / 20)).repeat_interleave(HOP, 1)
+    x = features(audio)
+    return gate(x, audio) if gated else x
 
 
 def guidance(heard: torch.Tensor, labels: torch.Tensor, ends: torch.Tensor) -> torch.Tensor:
@@ -84,7 +88,9 @@ def guidance(heard: torch.Tensor, labels: torch.Tensor, ends: torch.Tensor) -> t
 
 
 @torch.no_grad()
-def check(model: WordNet, samples: list[PenLetter], device: str, words: int = 320) -> dict:
+def check(
+    model: WordNet, samples: list[PenLetter], device: str, words: int = 320, gated: bool = False
+) -> dict:
     """Read synthetic English words by unfamiliar writers, with and without the word length."""
     model.eval()
     rng, noise = np.random.default_rng(1), torch.Generator(device).manual_seed(1)
@@ -97,7 +103,11 @@ def check(model: WordNet, samples: list[PenLetter], device: str, words: int = 32
         pages_of = [pages.spell(x, rng, apart) for x in texts]
         movement, volume, _ = pages.collect(pages_of, rng, [apart] * 32)
         x = listen_to(
-            movement.to(device), volume.to(device), lambda n: random_settings(n, noise), noise
+            movement.to(device),
+            volume.to(device),
+            lambda n: random_settings(n, noise),
+            noise,
+            gated,
         )
         scores = tree.score(model(x, "abcdefghijklmnopqrstuvwxyz"))
         kind = "stitched" if apart else "one take"
@@ -124,7 +134,7 @@ def train(config: Config, device: str = "cuda") -> dict:
             s.tap[:] = -200
         if config.without == "wavering":
             s.flutter[:] = s.shimmer[:] = 0
-        return s
+        return s if config.without == "hand" else with_hand(s, rng)
 
     pages = Pages(
         split["train"] + ([] if config.without == "school" else pupils()),
@@ -147,7 +157,7 @@ def train(config: Config, device: str = "cuda") -> dict:
         movement, volume, labels, ends = (x.to(device, non_blocking=True) for x in batch)
         model.train()
         with torch.no_grad():
-            x = listen_to(movement, volume, conditions, rng)
+            x = listen_to(movement, volume, conditions, rng, config.gate)
         with torch.autocast(device, torch.bfloat16):
             heard = model(x)
         count, length = labels.shape
@@ -172,7 +182,9 @@ def train(config: Config, device: str = "cuda") -> dict:
                 {"step": step, "loss per letter": round(torch.stack(recent).mean().item(), 3)}
             )
             recent = []
-            log[-1]["synthetic words (OLA %)"] = check(model, split["validation"], device)
+            log[-1]["synthetic words (OLA %)"] = check(
+                model, split["validation"], device, gated=config.gate
+            )
             print(log[-1], f"{step / (time.time() - started):.1f} steps/s", flush=True)
 
     folder = Path("runs") / config.name
@@ -187,7 +199,9 @@ def train(config: Config, device: str = "cuda") -> dict:
         "log": log,
     }
     if "test" in split:
-        results["synthetic words by test writers (OLA %)"] = check(model, split["test"], device)
+        results["synthetic words by test writers (OLA %)"] = check(
+            model, split["test"], device, gated=config.gate
+        )
     (folder / "results.json").write_text(json.dumps(results, indent=2) + "\n", "utf-8")
     return results
 

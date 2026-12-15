@@ -47,12 +47,18 @@ def letter_audio(path: str) -> np.ndarray:
 
 
 @torch.no_grad()
-def hear(models: list[WordNet], clips, tree: WordTree, alphabet: str) -> torch.Tensor:
-    """Log-likelihood of every word in the tree for every clip, averaged over the models."""
+def hear(
+    models: list[WordNet], clips, tree: WordTree, alphabet: str, gate: bool = True
+) -> torch.Tensor:
+    """Log-likelihood of every word in the tree for every clip, averaged over the models.
+
+    `gate` quiets what is heard between strokes (see scratchpad.features). The final test of step 4
+    (results/final_test.json) was run before the gate existed, without it.
+    """
     device = next(models[0].parameters()).device
     heard = [[] for _ in models]
     for audio in clips:
-        x = recording_features(torch.from_numpy(audio).to(device))[None]
+        x = recording_features(torch.from_numpy(audio).to(device), gate=gate)[None]
         for model, steps in zip(models, heard, strict=True):
             steps.append(model(x, alphabet)[0])
     return torch.stack([score_all(steps, tree) for steps in heard]).mean(0)

@@ -30,7 +30,7 @@ from track_pen import TRACKS
 
 from scratchpad.benchmark import STYLES, recordings
 from scratchpad.evaluate_words import bits_per_letter, hear, letter_audio, load_model
-from scratchpad.features import spectrogram
+from scratchpad.features import loudness, pen_down, spectrogram
 from scratchpad.movement import COLUMNS, COS, FRAME_RATE, LAND, LIFT, SIN, SPEED, TOUCH
 from scratchpad.pens import UJI_RATE, load_uji
 from scratchpad.school import pupils
@@ -53,26 +53,6 @@ class Letter:
     clock: np.ndarray  # when the pen was there, in seconds from the start of the sound
     rate: int  # positions per second
     movement: np.ndarray  # as in scratchpad.movement
-
-
-def loudness(audio: np.ndarray, frames: int, rate: int) -> np.ndarray:
-    """Level in dB of the higher frequencies, where pens scratch."""
-    size = RATE // rate
-    sharp = np.pad(np.diff(audio, prepend=0), (0, frames * size))[: frames * size]
-    power = (sharp.reshape(frames, size) ** 2).mean(1)
-    return 10 * np.log10(gaussian_filter1d(power, 0.015 * rate) + 1e-12)
-
-
-def pen_down(level: np.ndarray) -> np.ndarray:
-    """Whether the pen can be heard, ignoring gaps under 60 ms and clicks under 30 ms."""
-    low, high = np.percentile(level, [5, 95])
-    down = level > low + 0.35 * (high - low)
-    for state, shortest in ((False, 0.06), (True, 0.03)):
-        edges = np.flatnonzero(np.diff(np.r_[-1, down.astype(int), -1]))
-        for start, end in pairwise(edges):
-            if down[start] == state and end - start < shortest * FRAME_RATE:
-                down[start:end] = not state
-    return down
 
 
 def delay(path: np.ndarray, rate: int, level: np.ndarray) -> float:
@@ -132,7 +112,7 @@ def where_is_the_gap(letters: list[Letter], names: list[str], device="cuda", rou
         settings = measured_settings(1, rng, library)
         return render(torch.from_numpy(movement).to(device)[None], settings, rng)[0].cpu().numpy()
 
-    real = hear(models, (x.audio for x in letters), tree, capitals)
+    real = hear(models, (x.audio for x in letters), tree, capitals, gate=False)
     synthetic = [hear(models, map(play, letters), tree, capitals) for _ in range(rounds)]
     out = {}
     for style in ("all", *STYLES):

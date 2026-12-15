@@ -72,3 +72,18 @@ On single lowercase letters it names 16 of 69 (37 in its top five) and hears 0.8
 **Where the gap is.** Real pen movement, tracked on the benchmark's videos and played through the synthetic sound, is heard at 1.28 bits per letter, against 0.77 for the real recordings of the same letters ([results](../results/real_movement.json)). So most of what is lost lies in the sound, not in how imagined people move. Real pens also get louder with speed more steeply than the simulator assumes.
 
 **Decisions made on the way.** Borrowed real pen clips added nothing, so they were dropped. Twice the training steps scored worse on real capitals. Hearing stopped improving beyond 20 writers, so a large Chinese handwriting collection (CASIA-OLHWDB) was downloaded but not used for training.
+
+## After step 4: what misleads the model
+
+Rebuilding each real capital from its loudness alone, with fresh noise, leaves the model hearing as little as before (0.66 bits per letter against 0.76). Turning down the sound between strokes raises it to 1.07 ([results](../results/sound_gap.json)). So the trouble is not the texture of real pen sound but what is heard while the pen is in the air: the hand, the paper and the room.
+
+Two fixes were tried on all 67 capitals, three seeds each ([results](../results/gate_and_hand.json)):
+
+| Change | Bits per letter | Change, 95% interval |
+|---|---|---|
+| Step-4 models | 0.68 | |
+| A **gate** when reading real recordings: the gaps between strokes are set to quiet | 0.90 | +0.22 (0.07 to 0.37) |
+| A **hand sound** in the simulator, plus the gate | **0.98** | +0.08 (−0.01 to 0.17) over the gate alone |
+| Also gating the synthetic sound in training | 0.76 | −0.22 (−0.38 to −0.06) |
+
+The gate and the hand sound are kept. Gating in training is not. These choices were made on capitals only. Whether they help with words written in one go will be checked on new recordings ([guide](RECORDING.md)), not on the benchmark's one-take words, which have already been used for the final test.

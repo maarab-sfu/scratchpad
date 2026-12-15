@@ -2,8 +2,8 @@
 
 Friction is modelled as noise whose loudness and brightness follow the speed of the pen, as in the
 listening experiments of Thoret et al. (2014). On top of that, it wavers the way real pens do.
-Landing and lifting can add short, dull taps. A faint echo and background noise complete the
-recording.
+Landing and lifting can add short, dull taps. Between strokes, the hand can brush the paper as it
+carries the pen to the next one. A faint echo and background noise complete the recording.
 
 Everything the simulator can't know, such as the pen, paper, desk and microphone, is drawn at
 random for every sample. The model then has to rely on what stays the same: the movement.
@@ -48,6 +48,10 @@ class Settings:
     lift_level: torch.Tensor  # (batch,) loudness of lifting compared with landing
     echo_level: torch.Tensor  # (batch,)
     echo_decay: torch.Tensor  # (batch,) seconds for the echo to fade by 60 dB
+    hand: (
+        torch.Tensor
+    )  # (batch,) loudness of the hand between strokes, against the pen; -200 is none
+    hand_tilt: torch.Tensor  # (batch,) dB per octave above 1 kHz: a hand sounds duller than a pen
 
 
 def octaves(device=None) -> torch.Tensor:
@@ -112,7 +116,40 @@ def random_settings(batch: int, rng: torch.Generator) -> Settings:
         lift_level=uniform(-40, -10, (batch,), rng),
         echo_level=uniform(-35, -12, (batch,), rng),
         echo_decay=uniform(0.1, 0.5, (batch,), rng),
+        hand=torch.full((batch,), -200.0, device=rng.device),  # off unless asked for: see with_hand
+        hand_tilt=torch.zeros(batch, device=rng.device),
     )
+
+
+def with_hand(s: Settings, rng: torch.Generator) -> Settings:
+    """Let the hand be heard between strokes, as it is in most real capitals.
+
+    In the benchmark's capitals, the gaps between strokes are 12 to 20 dB quieter than the strokes,
+    and louder when the pen moves faster through the air (experiments/sound_gap.py). Some people
+    lift their hand clear of the paper, so a quarter of samples have none.
+    """
+    batch = len(s.hand)
+    heard = torch.rand(batch, generator=rng, device=rng.device) < 0.75
+    s.hand = torch.where(heard, uniform(-35, -8, (batch,), rng), -200.0)
+    s.hand_tilt = uniform(-6, 0, (batch,), rng)
+    return s
+
+
+def in_the_air(movement: torch.Tensor) -> torch.Tensor:
+    """How fast the hand moves between strokes, (batch, frames), 1 at its fastest.
+
+    The pen's speed in the air isn't known, so it follows the usual bell shape of a quick reaching
+    movement (minimum jerk): still at the lift, fastest halfway, still again at the landing.
+    """
+    frames = movement.shape[1]
+    index = torch.arange(frames, device=movement.device).expand(movement.shape[0], -1)
+    never = torch.full_like(index, -1)
+    lifted = torch.where(movement[..., LIFT] > 0, index, never).cummax(1).values
+    lands = torch.where(movement[..., LAND] > 0, index, never + frames + 1).flip(1)
+    landing = (-(-lands).cummax(1).values).flip(1)
+    between = (lifted >= 0) & (landing < frames) & (movement[..., TOUCH] == 0)
+    share = ((index - lifted) / (landing - lifted).clamp(min=1)).clamp(0, 1)
+    return 16 * share**2 * (1 - share) ** 2 * between
 
 
 def fading(events: torch.Tensor, seconds: torch.Tensor) -> torch.Tensor:
@@ -171,6 +208,12 @@ def power(movement: torch.Tensor, s: Settings, uneven: torch.Tensor | float = 0.
     contrast = 10 * torch.log10(average.clamp(min=1e-12)) - s.background
     background = s.background + (contrast[:, f > -1].amax(1) - s.clarity)[:, None]
     background = background - 60 * (f > s.cutoff[:, None])
+
+    if (s.hand > -150).any():
+        hand = s.friction + s.hand_tilt[:, None] * f.clamp(min=0)[None] + s.hand[:, None]
+        air = in_the_air(movement)
+        swing = 20 * torch.log10(air.clamp(min=1e-6)) * s.loudness_power.clamp(min=0.5)[:, None]
+        out = out + 10 ** ((hand[..., None] + swing[:, None]) / 10) * (air > 0)[:, None]
 
     hits = movement[..., LAND] + movement[..., LIFT] * 10 ** (s.lift_level[:, None] / 10)
     out = out + 10 ** (s.tap[..., None] / 10) * fading(hits[:, None], s.tap_decay)
