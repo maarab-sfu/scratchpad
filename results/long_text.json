@@ -1,0 +1,303 @@
+{
+  "books": {
+    "spelling model": [
+      "Alice's Adventures in Wonderland, Lewis Carroll",
+      "Adventures of Huckleberry Finn, Mark Twain",
+      "Frankenstein, Mary Shelley",
+      "A Tale of Two Cities, Charles Dickens",
+      "Treasure Island, Robert Louis Stevenson",
+      "The Picture of Dorian Gray, Oscar Wilde",
+      "Walden, Henry David Thoreau",
+      "Heart of Darkness, Joseph Conrad",
+      "Dracula, Bram Stoker",
+      "Jane Eyre, Charlotte Bront\u00eb",
+      "Pride and Prejudice, Jane Austen",
+      "Great Expectations, Charles Dickens",
+      "The Adventures of Sherlock Holmes, Arthur Conan Doyle",
+      "Moby Dick, Herman Melville"
+    ],
+    "choosing the trust": "The Great Gatsby, F. Scott Fitzgerald",
+    "test": "The Time Machine, H. G. Wells"
+  },
+  "spelling model": {
+    "letters of context": 6,
+    "bits per symbol on the test book, by letters of context": {
+      "0": 4.082,
+      "1": 3.306,
+      "2": 2.706,
+      "3": 2.216,
+      "4": 1.92,
+      "5": 1.791,
+      "6": 1.754,
+      "7": 1.753
+    }
+  },
+  "test": {
+    "passages from": "4 stretches of 256 words",
+    "letters": 4337,
+    "random draws of recordings": 3
+  },
+  "language only": {
+    "1": {
+      "letters right %": 19.0,
+      "words right %": 16.6
+    },
+    "2": {
+      "letters right %": 17.5,
+      "words right %": 15.9
+    },
+    "4": {
+      "letters right %": 17.0,
+      "words right %": 14.6
+    },
+    "8": {
+      "letters right %": 16.8,
+      "words right %": 14.6
+    },
+    "16": {
+      "letters right %": 16.2,
+      "words right %": 14.2
+    },
+    "64": {
+      "letters right %": 17.0,
+      "words right %": 15.0
+    },
+    "256": {
+      "letters right %": 16.6,
+      "words right %": 14.1
+    }
+  },
+  "models": {
+    "pens": {
+      "bits heard per letter (67 capitals)": 0.38,
+      "sound only, letters right %": 13.2,
+      "by passage length": {
+        "1": {
+          "trust": 0.5,
+          "letters right %": 31.3,
+          "words right %": 19.4,
+          "letters right % in each draw": [
+            31.0,
+            30.6,
+            32.2
+          ]
+        },
+        "2": {
+          "trust": 0.5,
+          "letters right %": 32.6,
+          "words right %": 23.7,
+          "letters right % in each draw": [
+            31.3,
+            32.1,
+            34.4
+          ]
+        },
+        "4": {
+          "trust": 0.7,
+          "letters right %": 31.0,
+          "words right %": 21.2,
+          "letters right % in each draw": [
+            30.7,
+            28.6,
+            33.6
+          ]
+        },
+        "8": {
+          "trust": 0.5,
+          "letters right %": 33.3,
+          "words right %": 26.0,
+          "letters right % in each draw": [
+            33.2,
+            32.3,
+            34.4
+          ]
+        },
+        "16": {
+          "trust": 0.5,
+          "letters right %": 33.3,
+          "words right %": 25.7,
+          "letters right % in each draw": [
+            32.9,
+            32.7,
+            34.1
+          ]
+        },
+        "64": {
+          "trust": 0.5,
+          "letters right %": 33.9,
+          "words right %": 26.5,
+          "letters right % in each draw": [
+            33.2,
+            33.6,
+            35.0
+          ]
+        },
+        "256": {
+          "trust": 0.5,
+          "letters right %": 33.6,
+          "words right %": 26.1,
+          "letters right % in each draw": [
+            32.6,
+            34.1,
+            34.2
+          ]
+        }
+      },
+      "by writer, 64-word passages": {
+        "standard": {
+          "letters right %": 30.0,
+          "letters borrowed from the other writers": ""
+        },
+        "cursive": {
+          "letters right %": 39.3,
+          "letters borrowed from the other writers": "T"
+        },
+        "retrace": {
+          "letters right %": 35.5,
+          "letters borrowed from the other writers": "CGJLSUVWXZ"
+        }
+      }
+    },
+    "school": {
+      "bits heard per letter (67 capitals)": 0.6,
+      "sound only, letters right %": 15.8,
+      "by passage length": {
+        "1": {
+          "trust": 0.5,
+          "letters right %": 44.0,
+          "words right %": 32.7,
+          "letters right % in each draw": [
+            44.4,
+            43.5,
+            44.1
+          ]
+        },
+        "2": {
+          "trust": 0.7,
+          "letters right %": 44.2,
+          "words right %": 33.9,
+          "letters right % in each draw": [
+            44.3,
+            43.7,
+            44.5
+          ]
+        },
+        "4": {
+          "trust": 0.7,
+          "letters right %": 44.4,
+          "words right %": 35.0,
+          "letters right % in each draw": [
+            43.2,
+            45.3,
+            44.7
+          ]
+        },
+        "8": {
+          "trust": 0.7,
+          "letters right %": 45.1,
+          "words right %": 36.8,
+          "letters right % in each draw": [
+            43.3,
+            46.3,
+            45.6
+          ]
+        },
+        "16": {
+          "trust": 0.7,
+          "letters right %": 45.7,
+          "words right %": 37.7,
+          "letters right % in each draw": [
+            44.5,
+            46.6,
+            46.1
+          ]
+        },
+        "64": {
+          "trust": 0.7,
+          "letters right %": 46.3,
+          "words right %": 38.4,
+          "letters right % in each draw": [
+            44.7,
+            47.6,
+            46.5
+          ]
+        },
+        "256": {
+          "trust": 0.7,
+          "letters right %": 46.1,
+          "words right %": 38.2,
+          "letters right % in each draw": [
+            44.5,
+            47.5,
+            46.1
+          ]
+        }
+      },
+      "by writer, 64-word passages": {
+        "standard": {
+          "letters right %": 57.1,
+          "letters borrowed from the other writers": ""
+        },
+        "cursive": {
+          "letters right %": 35.7,
+          "letters borrowed from the other writers": "T"
+        },
+        "retrace": {
+          "letters right %": 49.9,
+          "letters borrowed from the other writers": "CGJLSUVWXZ"
+        }
+      }
+    }
+  },
+  "made-up hearing": [
+    {
+      "bits heard per letter": 0.25,
+      "sound only, letters right %": 11.6,
+      "1-word passages, letters right %": 29.5,
+      "16-word passages, letters right %": 30.4,
+      "256-word passages, letters right %": 29.4
+    },
+    {
+      "bits heard per letter": 0.5,
+      "sound only, letters right %": 15.8,
+      "1-word passages, letters right %": 40.8,
+      "16-word passages, letters right %": 42.3,
+      "256-word passages, letters right %": 42.0
+    },
+    {
+      "bits heard per letter": 0.75,
+      "sound only, letters right %": 21.0,
+      "1-word passages, letters right %": 49.7,
+      "16-word passages, letters right %": 50.3,
+      "256-word passages, letters right %": 51.4
+    },
+    {
+      "bits heard per letter": 1.0,
+      "sound only, letters right %": 25.7,
+      "1-word passages, letters right %": 59.6,
+      "16-word passages, letters right %": 62.1,
+      "256-word passages, letters right %": 62.8
+    },
+    {
+      "bits heard per letter": 1.5,
+      "sound only, letters right %": 35.0,
+      "1-word passages, letters right %": 74.0,
+      "16-word passages, letters right %": 77.9,
+      "256-word passages, letters right %": 78.5
+    },
+    {
+      "bits heard per letter": 2.0,
+      "sound only, letters right %": 44.4,
+      "1-word passages, letters right %": 83.4,
+      "16-word passages, letters right %": 86.9,
+      "256-word passages, letters right %": 87.0
+    },
+    {
+      "bits heard per letter": 3.0,
+      "sound only, letters right %": 64.3,
+      "1-word passages, letters right %": 94.2,
+      "16-word passages, letters right %": 95.4,
+      "256-word passages, letters right %": 95.8
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import numpy as np
 
-from scratchpad.pens import parse_uji
+from scratchpad.pens import UJI_LINE, parse_uji
 
 SAMPLE = """//
 // UJI: 100 units per millimetre
@@ -18,9 +18,10 @@ WORD L tst_UPV_W02-02
 
 def test_strokes_are_read_in_millimetres():
     i, big_l = parse_uji(SAMPLE)
-    np.testing.assert_allclose(i.strokes[0], [[0, 0], [0, 1], [0, 3]])
-    np.testing.assert_allclose(i.strokes[1], [[0.5, 0.5]])
-    np.testing.assert_allclose(big_l.strokes[0], [[0, 0], [1, 2]])
+    line = [0, UJI_LINE]  # heights are measured from the line people wrote on
+    np.testing.assert_allclose(i.strokes[0] + line, [[0, 0], [0, 1], [0, 3]])
+    np.testing.assert_allclose(i.strokes[1] + line, [[0.5, 0.5]])
+    np.testing.assert_allclose(big_l.strokes[0] + line, [[0, 0], [1, 2]])
 
 
 def test_writers_and_official_split_are_kept():

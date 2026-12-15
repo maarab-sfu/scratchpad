@@ -17,6 +17,7 @@ from scipy.io import loadmat
 DATA = Path("data")
 UJI_RATE = 100.0  # points per second. The exact rate is unknown; see experiments/uji_timing.py
 UCI_RATE = 200.0  # points per second, stated in the dataset's notes
+UJI_LINE = 12.8  # mm from the top of UJI's boxes to the line people wrote on, where letters end
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,8 @@ class PenLetter:
     text: str
     writer: str
     split: str  # "train" or "test"; no writer is in both
-    strokes: tuple[np.ndarray, ...]  # x, y in millimetres, one row per 1/UJI_RATE seconds
+    # x, y in millimetres, one row per 1/UJI_RATE seconds. The writing line is at y = 0.
+    strokes: tuple[np.ndarray, ...]
 
 
 def parse_uji(text: str) -> list[PenLetter]:
@@ -47,7 +49,7 @@ def parse_uji(text: str) -> list[PenLetter]:
             header, strokes = (label, session), []
         elif line.lstrip().startswith("POINTS"):
             points = np.array(line.split("#")[1].split(), float).reshape(-1, 2)
-            strokes.append(points / units_per_mm)
+            strokes.append(points / units_per_mm - [0, UJI_LINE])
     finish()
     return samples
 

@@ -1,0 +1,128 @@
+{
+  "models": [
+    "final4k-0",
+    "final4k-1",
+    "final4k-2"
+  ],
+  "real lowercase letters": {
+    "recordings": 69,
+    "right": 16,
+    "top 5": 37,
+    "bits heard per letter": 0.87,
+    "right by style": {
+      "standard": "5 of 26",
+      "cursive": "6 of 26",
+      "retrace": "5 of 17"
+    }
+  },
+  "stitched words": {
+    "words": 3497,
+    "length known": [
+      {
+        "trust": 0,
+        "bonus": 0,
+        "OLA": 14.7,
+        "95% interval": [
+          7.5,
+          21.9
+        ],
+        "standard": 15.0,
+        "cursive": 15.0,
+        "retrace": 12.6
+      },
+      {
+        "trust": 0.7,
+        "bonus": 0,
+        "OLA": 36.9,
+        "95% interval": [
+          28.1,
+          45.6
+        ],
+        "standard": 30.4,
+        "cursive": 41.1,
+        "retrace": 44.7
+      }
+    ],
+    "length unknown": [
+      {
+        "trust": 0,
+        "bonus": 0,
+        "OLA": 10.2,
+        "95% interval": [
+          3.6,
+          17.1
+        ],
+        "standard": 10.9,
+        "cursive": 10.9,
+        "retrace": 6.0
+      },
+      {
+        "trust": 0.7,
+        "bonus": 6,
+        "OLA": 32.0,
+        "95% interval": [
+          23.4,
+          40.6
+        ],
+        "standard": 22.4,
+        "cursive": 39.4,
+        "retrace": 39.1
+      }
+    ]
+  },
+  "one-take words": {
+    "words": 103,
+    "length known": [
+      {
+        "trust": 0,
+        "bonus": 0,
+        "OLA": 10.8,
+        "95% interval": [
+          7.8,
+          14.0
+        ],
+        "standard": 7.4,
+        "cursive": 12.7,
+        "retrace": 9.7
+      },
+      {
+        "trust": 0.7,
+        "bonus": 0,
+        "OLA": 14.8,
+        "95% interval": [
+          10.9,
+          19.1
+        ],
+        "standard": 24.0,
+        "cursive": 9.7,
+        "retrace": 17.6
+      }
+    ],
+    "length unknown": [
+      {
+        "trust": 0,
+        "bonus": 0,
+        "OLA": 8.5,
+        "95% interval": [
+          6.4,
+          10.9
+        ],
+        "standard": 8.7,
+        "cursive": 9.5,
+        "retrace": 6.4
+      },
+      {
+        "trust": 0.7,
+        "bonus": 6,
+        "OLA": 8.3,
+        "95% interval": [
+          5.4,
+          11.4
+        ],
+        "standard": 18.6,
+        "cursive": 2.8,
+        "retrace": 10.9
+      }
+    ]
+  }
+}

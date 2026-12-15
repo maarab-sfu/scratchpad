@@ -1,0 +1,220 @@
+{
+  "note": "Word models, 4000 steps, tested on the benchmark's real capitals. Guessing hears 0 bits and gets 2.6 letters right. 4.7 bits is perfect.",
+  "parts": {
+    "school": "letters drawn stroke by stroke, as on primary school worksheets",
+    "variety": "every writer turned into many imagined people",
+    "speed": "changes in pen speed and direction within a stroke",
+    "taps": "the sound of the pen landing and lifting",
+    "wavering": "changes in loudness and tone colour that the movement doesn't explain",
+    "pens": "pen sounds borrowed from real clips, instead of made-up ones"
+  },
+  "versions": {
+    "everything": {
+      "bits heard per letter": 0.74,
+      "each seed": [
+        0.75,
+        0.63,
+        0.85
+      ],
+      "change from everything": 0.0,
+      "95% interval of the change": [
+        0.0,
+        0.0
+      ],
+      "letters right of 67": [
+        15,
+        9,
+        14
+      ],
+      "words joined from capitals (OLA %)": [
+        22.0,
+        20.6,
+        27.1
+      ]
+    },
+    "without school": {
+      "bits heard per letter": 0.4,
+      "each seed": [
+        0.4,
+        0.48,
+        0.34
+      ],
+      "change from everything": -0.34,
+      "95% interval of the change": [
+        -0.52,
+        -0.16
+      ],
+      "letters right of 67": [
+        7,
+        7,
+        8
+      ],
+      "words joined from capitals (OLA %)": [
+        19.2,
+        21.1,
+        17.5
+      ]
+    },
+    "without variety": {
+      "bits heard per letter": 0.39,
+      "each seed": [
+        0.3,
+        0.38,
+        0.47
+      ],
+      "change from everything": -0.36,
+      "95% interval of the change": [
+        -0.6,
+        -0.11
+      ],
+      "letters right of 67": [
+        9,
+        4,
+        9
+      ],
+      "words joined from capitals (OLA %)": [
+        20.8,
+        19.3,
+        21.6
+      ]
+    },
+    "without speed": {
+      "bits heard per letter": 0.42,
+      "each seed": [
+        0.55,
+        0.38,
+        0.32
+      ],
+      "change from everything": -0.32,
+      "95% interval of the change": [
+        -0.63,
+        -0.02
+      ],
+      "letters right of 67": [
+        15,
+        11,
+        12
+      ],
+      "words joined from capitals (OLA %)": [
+        23.7,
+        22.3,
+        24.3
+      ]
+    },
+    "without taps": {
+      "bits heard per letter": 0.39,
+      "each seed": [
+        0.37,
+        0.35,
+        0.45
+      ],
+      "change from everything": -0.35,
+      "95% interval of the change": [
+        -0.52,
+        -0.18
+      ],
+      "letters right of 67": [
+        9,
+        9,
+        10
+      ],
+      "words joined from capitals (OLA %)": [
+        18.5,
+        20.9,
+        20.1
+      ]
+    },
+    "without wavering": {
+      "bits heard per letter": 0.45,
+      "each seed": [
+        0.58,
+        0.42,
+        0.35
+      ],
+      "change from everything": -0.29,
+      "95% interval of the change": [
+        -0.51,
+        -0.07
+      ],
+      "letters right of 67": [
+        16,
+        11,
+        7
+      ],
+      "words joined from capitals (OLA %)": [
+        21.5,
+        19.7,
+        20.4
+      ]
+    },
+    "without pens": {
+      "bits heard per letter": 0.76,
+      "each seed": [
+        0.8,
+        0.79,
+        0.68
+      ],
+      "change from everything": 0.01,
+      "95% interval of the change": [
+        -0.12,
+        0.15
+      ],
+      "letters right of 67": [
+        17,
+        19,
+        15
+      ],
+      "words joined from capitals (OLA %)": [
+        25.6,
+        25.0,
+        23.5
+      ]
+    },
+    "10 writers": {
+      "bits heard per letter": 0.53,
+      "each seed": [
+        0.53,
+        0.57,
+        0.48
+      ],
+      "change from everything": -0.22,
+      "95% interval of the change": [
+        -0.37,
+        -0.06
+      ],
+      "letters right of 67": [
+        12,
+        10,
+        14
+      ],
+      "words joined from capitals (OLA %)": [
+        23.8,
+        24.8,
+        24.4
+      ]
+    },
+    "20 writers": {
+      "bits heard per letter": 0.74,
+      "each seed": [
+        0.81,
+        0.68,
+        0.73
+      ],
+      "change from everything": -0.0,
+      "95% interval of the change": [
+        -0.11,
+        0.11
+      ],
+      "letters right of 67": [
+        13,
+        11,
+        12
+      ],
+      "words joined from capitals (OLA %)": [
+        24.8,
+        23.0,
+        25.9
+      ]
+    }
+  }
+}

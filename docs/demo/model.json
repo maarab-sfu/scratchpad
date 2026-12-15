@@ -1,0 +1,108 @@
+{
+ "look.0.weight": [
+  32,
+  1,
+  5,
+  5
+ ],
+ "look.0.bias": [
+  32
+ ],
+ "look.1.weight": [
+  64,
+  32,
+  3,
+  3
+ ],
+ "look.1.bias": [
+  64
+ ],
+ "look.2.weight": [
+  96,
+  64,
+  3,
+  3
+ ],
+ "look.2.bias": [
+  96
+ ],
+ "look.3.weight": [
+  128,
+  96,
+  3,
+  3
+ ],
+ "look.3.bias": [
+  128
+ ],
+ "squeeze.weight": [
+  256,
+  384
+ ],
+ "squeeze.bias": [
+  256
+ ],
+ "read.weight_ih_l0": [
+  768,
+  256
+ ],
+ "read.weight_hh_l0": [
+  768,
+  256
+ ],
+ "read.bias_ih_l0": [
+  768
+ ],
+ "read.bias_hh_l0": [
+  768
+ ],
+ "read.weight_ih_l0_reverse": [
+  768,
+  256
+ ],
+ "read.weight_hh_l0_reverse": [
+  768,
+  256
+ ],
+ "read.bias_ih_l0_reverse": [
+  768
+ ],
+ "read.bias_hh_l0_reverse": [
+  768
+ ],
+ "read_again.weight_ih_l0": [
+  768,
+  512
+ ],
+ "read_again.weight_hh_l0": [
+  768,
+  256
+ ],
+ "read_again.bias_ih_l0": [
+  768
+ ],
+ "read_again.bias_hh_l0": [
+  768
+ ],
+ "read_again.weight_ih_l0_reverse": [
+  768,
+  512
+ ],
+ "read_again.weight_hh_l0_reverse": [
+  768,
+  256
+ ],
+ "read_again.bias_ih_l0_reverse": [
+  768
+ ],
+ "read_again.bias_hh_l0_reverse": [
+  768
+ ],
+ "name.weight": [
+  53,
+  512
+ ],
+ "name.bias": [
+  53
+ ]
+}

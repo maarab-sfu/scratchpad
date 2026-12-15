@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Write a word with your mouse or finger. The page turns your movements into the sound of a pen, and a small neural network reads the word from that sound alone.">
+<title>ScratchPad: reading handwriting by ear</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Write a word. The computer only gets to hear it.</h1>
+    <p>This page turns your movements into the sound of a pen on paper. A small neural network then guesses the word from that sound. It never sees what you wrote.</p>
+  </header>
+
+  <section aria-labelledby="write">
+    <div class="bar">
+      <h2 id="write">1. Write</h2>
+      <fieldset>
+        <legend class="hidden">What will you write?</legend>
+        <label><input type="radio" name="mode" value="word" checked> a word, 2 to 6 small letters</label>
+        <label><input type="radio" name="mode" value="letter"> one letter</label>
+      </fieldset>
+    </div>
+    <div class="pad">
+      <canvas id="pad" role="img" aria-label="Writing area. Draw with a mouse, finger or stylus, or use the example button."></canvas>
+      <p id="hint">Write here, as you would on paper</p>
+    </div>
+    <div class="bar">
+      <button id="example" type="button">Write one for me</button>
+      <button id="clear" type="button" disabled>Clear</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="sound">
+    <div class="bar">
+      <h2 id="sound">2. Listen</h2>
+      <span>
+        <button id="play" type="button" disabled>Play</button>
+        <button id="pen" type="button" disabled>Try another pen</button>
+      </span>
+    </div>
+    <div class="strip">
+      <canvas id="picture" role="img" aria-label="Spectrogram of the pen sound"></canvas>
+      <div id="playhead" hidden></div>
+    </div>
+    <p class="note" id="soundnote">Each dark band is a stroke. High sounds are at the top.</p>
+  </section>
+
+  <section aria-labelledby="guess">
+    <h2 id="guess">3. Guess</h2>
+    <div id="answer" aria-live="polite"><p class="note">Nothing heard yet.</p></div>
+  </section>
+
+  <footer>
+    <h2>How well does it work on a real pen?</h2>
+    <p>Much worse than here. The sound on this page comes from the same simulator the model learned from, so it is an easy test. Real pens, paper and microphones are harder, and that gap is what the project is about. <a href="https://github.com/maarab-sfu/scratchpad#readme">See the real-world results</a>.</p>
+    <p class="note">Everything runs in your browser, and nothing you write leaves this page. The examples come from <a href="https://doi.org/10.24432/C5FG8S">UJI Pen Characters</a> (CC BY 4.0), by writers the model has never met.</p>
+  </footer>
+</main>
+</body>
+</html>

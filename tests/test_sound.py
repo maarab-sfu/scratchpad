@@ -5,7 +5,16 @@ import torch
 from scratchpad.features import BANDS, band_filters, features, recording_features, spectrogram
 from scratchpad.movement import COLUMNS, LAND, LIFT, SPEED, TOUCH, letter_movement, place, steady
 from scratchpad.pens import PenLetter
-from scratchpad.sound import BINS, HOP, points_to_bins, power, random_settings, render
+from scratchpad.sound import (
+    BINS,
+    HOP,
+    octaves,
+    points_to_bins,
+    power,
+    random_settings,
+    render,
+    waver,
+)
 
 
 def line(start, end, points=40):
@@ -55,11 +64,11 @@ def test_placing_keeps_the_whole_movement():
 
 
 def clean_settings(batch, rng):
-    """Random conditions, but with no background, grain, echo or tap to confuse a measurement."""
+    """Random conditions, but without anything that could confuse a measurement of loudness."""
     settings = random_settings(batch, rng)
     settings.tap[:] = settings.echo_level[:] = -90
     settings.clarity[:] = 90
-    settings.grain[:] = settings.brightening[:] = 0
+    settings.grain[:] = settings.brightening[:] = settings.flutter[:] = settings.shimmer[:] = 0
     return settings
 
 
@@ -82,6 +91,33 @@ def test_loudness_follows_speed():
     torch.testing.assert_close(fast / slow, 4**settings.loudness_power, rtol=0.15, atol=0)
 
 
+def test_landing_is_silent_or_a_dull_thud():
+    tap = random_settings(2000, torch.Generator().manual_seed(0)).tap
+    heard = tap.amax(1) > -60
+    assert 0.45 < heard.float().mean() < 0.55
+    f = octaves()
+    low, high = tap[heard][:, (f > -1) & (f < 0)].mean(1), tap[heard][:, f > 2].mean(1)
+    assert (low > high).float().mean() > 0.95
+
+
+def test_wavering_has_a_spread_of_one_and_lasts_as_long_as_asked():
+    w = waver(50, 4000, torch.tensor([0.04, 0.12]), torch.Generator().manual_seed(0))
+    assert w.shape == (2, 50, 4000)
+    torch.testing.assert_close(w.flatten(1).std(1), torch.ones(2), atol=0.05, rtol=0)
+    short, long = (w[..., 12:] * w[..., :-12]).mean((1, 2))  # compared with 60 ms later
+    assert abs(short) < 0.1
+    assert long > 0.5
+
+
+def test_wavering_changes_the_loudness_of_friction():
+    settings = clean_settings(1, torch.Generator().manual_seed(0))
+    settings.clarity[:] = 200  # no background at all
+    m = movement([40.0])
+    steady_pen, louder = power(m, settings), power(m, settings, torch.full((1, 1, 400), 3.0))
+    change = 10 * torch.log10(louder / steady_pen)[..., 200]
+    torch.testing.assert_close(change, torch.full_like(change, 3.0), atol=0.01, rtol=0)
+
+
 def test_every_band_hears_something():
     filters = band_filters()
     assert filters.shape[0] == BANDS
@@ -90,7 +126,9 @@ def test_every_band_hears_something():
 
 def test_features_ignore_volume_and_tone_colour():
     rng = torch.Generator().manual_seed(1)
-    audio = render(movement([40.0]), random_settings(1, rng), rng)
+    settings = random_settings(1, rng)
+    settings.cutoff[:] = 9  # compression leaves digital silence, which has no level to speak of
+    audio = render(movement([40.0]), settings, rng)
     plain = features(audio)
     assert torch.allclose(features(audio * 0.01), plain, atol=0.02)
     assert spectrogram(audio).shape == plain.shape == (1, BANDS, 400)

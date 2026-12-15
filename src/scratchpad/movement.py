@@ -8,6 +8,7 @@ A movement is an array with one row per frame (5 ms) and these columns:
     SIN     direction of movement, y part (positive is down the page)
     LAND    1 in the frame where the pen lands
     LIFT    1 in the frame where the pen lifts
+    PRESS   how much louder the pen sounds from being pressed harder, in dB
 """
 
 import numpy as np
@@ -16,16 +17,20 @@ from scipy.ndimage import gaussian_filter1d
 from scratchpad.pens import UJI_RATE, PenLetter
 
 FRAME_RATE = 200  # frames per second
-SPEED, TOUCH, COS, SIN, LAND, LIFT = range(6)
-COLUMNS = 6
+SPEED, TOUCH, COS, SIN, LAND, LIFT, PRESS = range(7)
+COLUMNS = 7
 
 
-def stroke_movement(stroke: np.ndarray, tempo: float) -> np.ndarray:
-    """Movement during one stroke. `tempo` above 1 writes faster than the original."""
+def stroke_movement(stroke: np.ndarray, tempo: float, before: int = 0, after: int = 0):
+    """Movement during one stroke. `tempo` above 1 writes faster than the original.
+
+    The pen can stay still for some frames `before` it starts moving and `after` it stops.
+    """
     frames = max(2, round(len(stroke) / UJI_RATE / tempo * FRAME_RATE))
-    out = np.zeros((frames, COLUMNS), np.float32)
-    out[:, TOUCH] = 1
-    out[0, LAND] = out[-1, LIFT] = 1
+    whole = np.zeros((before + frames + after, COLUMNS), np.float32)
+    whole[:, TOUCH] = 1
+    whole[0, LAND] = whole[-1, LIFT] = 1
+    out = whole[before : before + frames]
     if len(stroke) >= 3:  # shorter strokes are dots: the pen lands and lifts without moving
         path = gaussian_filter1d(stroke, 1.0, axis=0, mode="nearest")
         velocity = np.gradient(path, axis=0) * UJI_RATE * tempo
@@ -35,7 +40,7 @@ def stroke_movement(stroke: np.ndarray, tempo: float) -> np.ndarray:
         out[:, SPEED] = speed
         out[:, COS] = x / np.maximum(speed, 1e-3)
         out[:, SIN] = y / np.maximum(speed, 1e-3)
-    return out
+    return whole
 
 
 def reshape(strokes: list[np.ndarray], rng: np.random.Generator) -> list[np.ndarray]:
@@ -50,13 +55,26 @@ def reshape(strokes: list[np.ndarray], rng: np.random.Generator) -> list[np.ndar
     return [stroke @ change.T for stroke in strokes]
 
 
-def retime(stroke: np.ndarray, rng: np.random.Generator, strength: float = 0.2) -> np.ndarray:
-    """Hurry through some parts of a stroke and linger in others."""
+def retime(stroke, rng, strength: float = 0.2, contrast: float = 1.0, rests: float = 0.0):
+    """Hurry through some parts of a stroke and linger in others.
+
+    `strength` is how much the pace drifts at random. With `contrast` above 1, slow parts get even
+    slower and fast parts faster, as in careful writing. `rests` is the chance that the pen stops
+    for a moment where it was already slow. Only these stops make the stroke take longer.
+    """
     if len(stroke) < 6:
         return stroke
     knots = rng.normal(0, strength, 5)
-    pace = np.exp(np.interp(np.linspace(0, 4, len(stroke)), np.arange(5), knots))
-    clock = np.r_[0, np.cumsum((pace[1:] + pace[:-1]) / 2)]
+    wait = np.exp(np.interp(np.linspace(0, 4, len(stroke) - 1), np.arange(5), knots))
+    if contrast != 1:
+        speed = np.hypot(*np.diff(gaussian_filter1d(stroke, 1.5, axis=0), axis=0).T)
+        relative = np.clip(speed / max(np.median(speed), 1e-3), 0.1, 4)
+        slower = relative ** (1 - contrast)
+        wait *= slower * len(slower) / slower.sum()
+    for spot in corners(stroke) if rests else ():
+        if rng.random() < rests:
+            wait[spot] += UJI_RATE * 0.07 * rng.lognormal(0, 0.6)
+    clock = np.r_[0, np.cumsum(wait)]
     steps = np.linspace(0, clock[-1], max(3, round(clock[-1]) + 1))
     return np.c_[np.interp(steps, clock, stroke[:, 0]), np.interp(steps, clock, stroke[:, 1])]
 
@@ -85,13 +103,19 @@ def lift_at_corners(strokes, rng: np.random.Generator, chance: float) -> list[np
     return out
 
 
-def go_over_again(strokes, rng: np.random.Generator) -> list[np.ndarray]:
-    """Trace one stroke twice, either straight back along the line or after lifting the pen."""
-    i = rng.integers(len(strokes))
-    again = strokes[i]
-    if rng.random() < 0.5:
-        return [*strokes[:i], np.concatenate([again, again[-2::-1]]), *strokes[i + 1 :]]
-    return [*strokes[: i + 1], again, *strokes[i + 1 :]]
+def go_over_again(strokes, rng: np.random.Generator, chance: float) -> list[np.ndarray]:
+    """Trace strokes twice: on around a circle, back along a line, or after lifting the pen."""
+    out = []
+    for stroke in strokes:
+        out.append(stroke)
+        if rng.random() < chance:
+            if rng.random() < 0.5:
+                size, opening = np.ptp(stroke, axis=0).max(), np.hypot(*(stroke[-1] - stroke[0]))
+                again = stroke if opening < 0.25 * size else stroke[-2::-1]
+                out[-1] = np.concatenate([stroke, again])
+            else:
+                out.append(stroke)
+    return out
 
 
 def varied(letter: PenLetter, rng: np.random.Generator) -> PenLetter:
@@ -100,7 +124,7 @@ def varied(letter: PenLetter, rng: np.random.Generator) -> PenLetter:
     if rng.random() < 0.5:
         strokes = lift_at_corners(strokes, rng, chance=0.7)
     if rng.random() < 0.15:
-        strokes = go_over_again(strokes, rng)
+        strokes = go_over_again(strokes, rng, chance=0.5)
     strokes = tuple(retime(stroke, rng) for stroke in strokes)
     return PenLetter(letter.text, letter.writer, letter.split, strokes)
 

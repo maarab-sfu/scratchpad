@@ -43,8 +43,8 @@ The target is the human score. Earlier systems report 75% ([WordRecorder](https:
 - [x] **1. Setup.** Repository, environment, and tests on every push.
 - [x] **2. Data check and baselines.** Confirm what each dataset contains, and score a guesser that never listens.
 - [x] **3. Rough version, end to end.** Basic synthetic sound, a small letter model, and a first test on real letters. *Passed the checkpoint below.*
-- [ ] **4. Better sound, then words.** Match the synthetic sound to real clips, then read whole words with a word list.
-- [ ] **5. Experiments.** An ablation table showing what each piece adds, with error margins.
+- [x] **4. Better sound, then words.** Match the synthetic sound to real clips, then read whole words with a word list. *Final test below.*
+- [ ] **5. Experiments.** An ablation table showing what each piece adds, with error margins. *Ablations done ([results](../results/ablations.json)); write-up to come.*
 - [ ] **6. Write-up and demo.** A results page, and a browser demo that plays clips and shows the model's guesses.
 - [ ] **7. Own recordings (later).** A few people on a few devices, as a new test set and for a live microphone demo.
 
@@ -57,3 +57,18 @@ The letter model should get **at least 7 of the 67 real capitals** right. Guessi
 Three controls show the model listens to the right things. On synthetic sound from new writers, it names 64% of capitals. With only the rhythm left in the sound (when the pen lands and lifts), that drops to 24%. Trained on wrong labels, it drops to 5%, close to guessing.
 
 If it had failed, the fallback was to fine-tune on two of the benchmark's three writers and test on the third. No test recording is heard in training that way, because each writing style comes from a different person.
+
+## Final test after step 4
+
+Run once, with every setting chosen on the capitals ([results](../results/final_test.json)). Three models trained with different seeds are averaged. OLA %, with 95% intervals over recordings:
+
+| | Not listening | Listening, length known | Listening, length unknown |
+|---|---|---|---|
+| Stitched words | 14.7 | **36.9** (28.1 to 45.6) | **32.0** (23.4 to 40.6) |
+| One-take words | 10.8 | 14.8 (10.9 to 19.1) | 8.3 (5.4 to 11.4) |
+
+On single lowercase letters it names 16 of 69 (37 in its top five) and hears 0.87 bits per letter, about as much as on the capitals (0.73). The stitched words pass clearly. The one-take words don't: written in one go, letters run together, and the cursive writer gains nothing.
+
+**Where the gap is.** Real pen movement, tracked on the benchmark's videos and played through the synthetic sound, is heard at 1.28 bits per letter, against 0.77 for the real recordings of the same letters ([results](../results/real_movement.json)). So most of what is lost lies in the sound, not in how imagined people move. Real pens also get louder with speed more steeply than the simulator assumes.
+
+**Decisions made on the way.** Borrowed real pen clips added nothing, so they were dropped. Twice the training steps scored worse on real capitals. Hearing stopped improving beyond 20 writers, so a large Chinese handwriting collection (CASIA-OLHWDB) was downloaded but not used for training.

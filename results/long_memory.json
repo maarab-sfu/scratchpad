@@ -1,0 +1,160 @@
+{
+  "books": {
+    "words and how often they are used": [
+      "Alice's Adventures in Wonderland, Lewis Carroll",
+      "Adventures of Huckleberry Finn, Mark Twain",
+      "Frankenstein, Mary Shelley",
+      "A Tale of Two Cities, Charles Dickens",
+      "Treasure Island, Robert Louis Stevenson",
+      "The Picture of Dorian Gray, Oscar Wilde",
+      "Walden, Henry David Thoreau",
+      "Heart of Darkness, Joseph Conrad",
+      "Dracula, Bram Stoker",
+      "Jane Eyre, Charlotte Bront\u00eb",
+      "Pride and Prejudice, Jane Austen",
+      "Great Expectations, Charles Dickens",
+      "The Adventures of Sherlock Holmes, Arthur Conan Doyle",
+      "Moby Dick, Herman Melville"
+    ],
+    "choosing the trust": "The Great Gatsby, F. Scott Fitzgerald",
+    "test": "The Time Machine, H. G. Wells"
+  },
+  "reader": {
+    "vocabulary": 35363,
+    "shortlist": 100,
+    "readings kept": 8
+  },
+  "test": {
+    "passages from": "4 stretches of 256 words",
+    "letters": 4337,
+    "random draws of recordings": 3
+  },
+  "language only": {
+    "each word on its own": {
+      "letters right %": 18.0,
+      "words right %": 16.5
+    },
+    "GPT-2, 2-word passages": {
+      "letters right %": 16.0,
+      "words right %": 10.5
+    },
+    "GPT-2, 16-word passages": {
+      "letters right %": 12.9,
+      "words right %": 7.6
+    },
+    "GPT-2, 256-word passages": {
+      "letters right %": 14.1,
+      "words right %": 8.6
+    }
+  },
+  "models": {
+    "pens": {
+      "each word on its own": {
+        "trust": 0.3,
+        "letters right %": 32.1,
+        "words right %": 22.3,
+        "letters right % in each draw": [
+          32.5,
+          30.2,
+          33.7
+        ]
+      },
+      "coverage": {
+        "right word in the vocabulary %": 99.3,
+        "right word among the 100 shortlisted %": 85.6
+      },
+      "GPT-2, trust": 1.0,
+      "GPT-2, 2-word passages": {
+        "letters right %": 29.8,
+        "words right %": 17.0,
+        "letters right % in each draw": [
+          28.9,
+          28.6,
+          31.8
+        ]
+      },
+      "GPT-2, 16-word passages": {
+        "letters right %": 28.9,
+        "words right %": 18.2,
+        "letters right % in each draw": [
+          29.0,
+          27.3,
+          30.5
+        ]
+      },
+      "GPT-2, 256-word passages": {
+        "letters right %": 30.2,
+        "words right %": 18.6,
+        "letters right % in each draw": [
+          30.3,
+          28.7,
+          31.5
+        ]
+      }
+    },
+    "school": {
+      "each word on its own": {
+        "trust": 0.5,
+        "letters right %": 44.3,
+        "words right %": 32.7,
+        "letters right % in each draw": [
+          44.7,
+          43.3,
+          44.9
+        ]
+      },
+      "coverage": {
+        "right word in the vocabulary %": 99.3,
+        "right word among the 100 shortlisted %": 91.6
+      },
+      "GPT-2, trust": 0.7,
+      "GPT-2, 2-word passages": {
+        "letters right %": 42.1,
+        "words right %": 30.5,
+        "letters right % in each draw": [
+          41.9,
+          41.8,
+          42.5
+        ]
+      },
+      "GPT-2, 16-word passages": {
+        "letters right %": 43.9,
+        "words right %": 33.2,
+        "letters right % in each draw": [
+          41.7,
+          45.4,
+          44.5
+        ]
+      },
+      "GPT-2, 256-word passages": {
+        "letters right %": 45.7,
+        "words right %": 35.8,
+        "letters right % in each draw": [
+          45.6,
+          46.2,
+          45.4
+        ]
+      }
+    }
+  },
+  "made-up hearing": [
+    {
+      "bits heard per letter": 0.5,
+      "each word on its own, letters right %": 40.7,
+      "GPT-2, 16-word passages, letters right %": 35.4,
+      "GPT-2, 256-word passages, letters right %": 40.4
+    },
+    {
+      "bits heard per letter": 1.0,
+      "each word on its own, letters right %": 60.7,
+      "GPT-2, 16-word passages, letters right %": 57.8,
+      "GPT-2, 256-word passages, letters right %": 67.0
+    },
+    {
+      "bits heard per letter": 2.0,
+      "each word on its own, letters right %": 83.6,
+      "GPT-2, 16-word passages, letters right %": 88.6,
+      "GPT-2, 256-word passages, letters right %": 91.9
+    }
+  ]
+}

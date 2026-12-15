@@ -1,6 +1,10 @@
-"""Draw real and synthetic recordings of the same capitals, as the model sees them.
+"""Draw real and synthetic sound of the same pen movement, as the model sees them.
 
-Writes docs/img/real_vs_synthetic_light.png and _dark.png, one for each GitHub theme.
+The movement comes from the benchmark's videos of capitals (see track_pen.py). The synthetic sound
+borrows the spectrum of the pen and room from the real recording, so only the simulator differs.
+
+Run `python experiments/track_pen.py` first. Writes docs/img/real_vs_synthetic_light.png and
+_dark.png, one for each GitHub theme.
 """
 
 from pathlib import Path
@@ -12,17 +16,16 @@ import torch
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from real_movement import imitate, load_letters
 
-from scratchpad.benchmark import ROOT, load_audio, recordings
-from scratchpad.features import HIGHEST, LOWEST, features, recording_features
-from scratchpad.movement import letter_movement, place, varied
-from scratchpad.pens import load_uji
-from scratchpad.sound import RATE, render
-from scratchpad.texture import load_library, measured_settings
+from scratchpad.features import HIGHEST, LOWEST, features
+from scratchpad.movement import FRAME_RATE, TOUCH
+from scratchpad.sound import HOP
 
-LETTERS = "OTXKHE"
-SECONDS = 3.0
-FRAMES = int(SECONDS * 200)
+LETTERS = [("standard", "K"), ("standard", "M"), ("cursive", "O"), ("cursive", "B")]
+LETTERS += [("retrace", "M"), ("retrace", "K")]
+SECONDS = 2.6
+TYPICAL = {"loudness_power": 0.6, "flutter": 2.5, "shimmer": 3.0, "lasting": 0.08}
 THEMES = {  # surface, main text, secondary text, quiet-to-loud ramp
     "light": (
         "#ffffff",
@@ -39,36 +42,33 @@ THEMES = {  # surface, main text, secondary text, quiet-to-loud ramp
 }
 
 
-def real(letter: str) -> np.ndarray:
-    path = next(
-        r.path for r in recordings() if (r.kind, r.style, r.text) == ("capital", "standard", letter)
-    )
-    audio = torch.from_numpy(load_audio(ROOT / path, RATE))
-    return recording_features(audio, FRAMES, torch.Generator().manual_seed(0)).numpy()
-
-
-def synthetic(letter: str, seed: int) -> np.ndarray:
-    pick = np.random.default_rng(seed)
-    samples = [s for s in load_uji() if s.text == letter and s.split == "train"]
-    movement = letter_movement(varied(samples[pick.integers(len(samples))], pick), pick, tempo=0.6)
-    rng = torch.Generator().manual_seed(seed)
-    window = torch.from_numpy(place(movement, FRAMES, pick))[None]
-    audio = render(window, measured_settings(1, rng, load_library("cpu")), rng)
-    return features(audio)[0].numpy()
+def window(picture: np.ndarray, touch: np.ndarray) -> np.ndarray:
+    """SECONDS of the picture, centred on the writing."""
+    frames = round(SECONDS * FRAME_RATE)
+    down = np.flatnonzero(touch)
+    start = max(0, (down[0] + down[-1]) // 2 - frames // 2)
+    part = picture[:, start : start + frames]
+    return np.pad(part, ((0, 0), (0, frames - part.shape[1])), constant_values=np.nan)
 
 
 def main() -> None:
-    rows = {
-        "Real pen": [real(x) for x in LETTERS],
-        "Synthetic pen": [synthetic(x, seed) for seed, x in enumerate(LETTERS)],
-    }
+    found = {(x.style, x.text): x for x in load_letters()}
+    letters = [found[key] for key in LETTERS]
+    rows = {"Real pen": [], "Simulated": []}
+    for x, sound in zip(letters, imitate(letters, **TYPICAL), strict=True):
+        for name, audio in (("Real pen", x.audio), ("Simulated", sound)):
+            audio = np.ascontiguousarray(audio[: len(x.movement) * HOP], np.float32)
+            picture = features(torch.from_numpy(audio)[None])[0].numpy()
+            rows[name].append(window(picture, x.movement[: picture.shape[1], TOUCH]))
+
     Path("docs/img").mkdir(parents=True, exist_ok=True)
     for theme, (surface, ink, faint, ramp) in THEMES.items():
         colours = LinearSegmentedColormap.from_list("loudness", ramp)
-        figure, axes = plt.subplots(2, len(LETTERS), figsize=(11, 4.1), facecolor=surface)
+        colours.set_bad(surface)
+        figure, axes = plt.subplots(2, len(letters), figsize=(11, 4.3), facecolor=surface)
         for row, (name, pictures) in enumerate(rows.items()):
             line = axes[row]
-            for letter, picture, axis in zip(LETTERS, pictures, line, strict=True):
+            for x, picture, axis in zip(letters, pictures, line, strict=True):
                 axis.imshow(
                     picture,
                     origin="lower",
@@ -88,14 +88,18 @@ def main() -> None:
                     spine.set_color(faint)
                     spine.set_linewidth(0.6)
                 if row == 0:
-                    axis.set_title(letter, color=ink, fontsize=15, fontweight="bold", pad=8)
+                    axis.set_title(x.text, color=ink, fontsize=15, fontweight="bold", pad=18)
+                    axis.text(
+                        0.5, 1.04, x.style, transform=axis.transAxes, ha="center",
+                        color=faint, fontsize=9,
+                    )  # fmt: skip
             line[0].set_ylabel(name, color=ink, fontsize=11, labelpad=10)
         pitch = f"pitch runs from {LOWEST:.0f} Hz (bottom) to {HIGHEST / 1000:.0f} kHz (top)"
         loud = "darker" if theme == "light" else "brighter"
         note = f"seconds  ·  {pitch}  ·  {loud} is louder"
         figure.text(0.5, 0.015, note, ha="center", color=faint, fontsize=9)
         figure.subplots_adjust(
-            left=0.05, right=0.99, top=0.89, bottom=0.14, wspace=0.07, hspace=0.12
+            left=0.05, right=0.99, top=0.85, bottom=0.13, wspace=0.07, hspace=0.12
         )
         figure.savefig(f"docs/img/real_vs_synthetic_{theme}.png", dpi=130, facecolor=surface)
         plt.close(figure)

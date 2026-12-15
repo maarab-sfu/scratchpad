@@ -45,8 +45,9 @@ def test_retiming_keeps_the_shape():
 def test_going_over_again_adds_writing():
     v = letter_v()
     for seed in range(6):
-        again = go_over_again([v], np.random.default_rng(seed))
+        again = go_over_again([v], np.random.default_rng(seed), chance=1.0)
         assert sum(map(len, again)) >= 2 * len(v) - 1
+    assert len(go_over_again([v], np.random.default_rng(0), chance=0.0)) == 1
 
 
 def test_variation_keeps_the_label_and_changes_the_movement():
@@ -55,3 +56,31 @@ def test_variation_keeps_the_label_and_changes_the_movement():
     assert (new.text, new.writer, new.split) == ("V", "w", "train")
     assert not np.array_equal(new.strokes[0], original.strokes[0])
     assert len(reshape([letter_v()], np.random.default_rng(0))[0]) == len(letter_v())
+
+
+def test_contrast_slows_the_corner_but_not_the_whole_stroke():
+    v = letter_v()
+    rng = np.random.default_rng(0)
+    calm, lively = (retime(v, rng, strength=0, contrast=c) for c in (1.0, 2.0))
+    assert len(calm) == len(lively) == len(v)
+    slow, fast = (np.percentile(np.hypot(*np.diff(x, axis=0).T), [20, 95]) for x in (calm, lively))
+    assert fast[1] > 1.2 * slow[1]  # the straight parts
+    assert fast[0] < 0.8 * slow[0]  # the start, the corner and the end
+
+
+def test_a_rest_stops_the_pen_in_the_corner():
+    v = letter_v()
+    rested = retime(v, np.random.default_rng(0), strength=0, rests=1.0)
+    assert len(rested) > len(v) + 2
+    still = np.flatnonzero(np.hypot(*np.diff(rested, axis=0).T) < 0.02)
+    near_corner = np.hypot(*(rested[still] - [3, 10]).T) < 0.5
+    assert near_corner.sum() >= 2
+
+
+def test_a_circle_is_repeated_by_going_around_again():
+    angle = np.linspace(0, 2 * np.pi, 60)
+    circle = np.c_[np.cos(angle), np.sin(angle)] * 5
+    once = [go_over_again([circle], np.random.default_rng(s), 1.0) for s in range(6)]
+    for stroke, *more in once:
+        if not more:  # the pen stayed down, and kept turning the same way
+            np.testing.assert_array_equal(stroke[60:], circle)

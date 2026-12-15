@@ -16,7 +16,7 @@ from torch import nn
 
 from scratchpad.features import features
 from scratchpad.model import INDEX, LETTERS, LetterNet, only
-from scratchpad.movement import letter_movement, place, steady, varied
+from scratchpad.movement import COLUMNS, letter_movement, place, steady, varied
 from scratchpad.pens import PenLetter, load_uji
 from scratchpad.sound import random_settings, render
 from scratchpad.texture import load_library, measured_settings
@@ -54,7 +54,7 @@ def split_writers(samples: list[PenLetter], config: Config) -> dict[str, list[Pe
 def movements(samples, variants: int, config: Config, seed: int, device, vary: bool = False):
     """Many versions of every letter, with different tempo, pauses and position, on the GPU."""
     rng = np.random.default_rng(seed)
-    pool = np.zeros((len(samples) * variants, config.frames, 6), np.float16)
+    pool = np.zeros((len(samples) * variants, config.frames, COLUMNS), np.float16)
     labels = np.zeros(len(pool), np.int64)
     for i in range(len(pool)):
         sample = samples[i % len(samples)]

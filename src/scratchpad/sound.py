@@ -1,8 +1,9 @@
 """Turn pen movements into the sound of a pen on paper.
 
 Friction is modelled as noise whose loudness and brightness follow the speed of the pen, as in the
-listening experiments of Thoret et al. (2014). Landing and lifting add short taps. A faint echo and
-background noise complete the recording.
+listening experiments of Thoret et al. (2014). On top of that, it wavers the way real pens do.
+Landing and lifting can add short, dull taps. A faint echo and background noise complete the
+recording.
 
 Everything the simulator can't know, such as the pen, paper, desk and microphone, is drawn at
 random for every sample. The model then has to rely on what stays the same: the movement.
@@ -13,7 +14,7 @@ from dataclasses import dataclass
 
 import torch
 
-from scratchpad.movement import COS, FRAME_RATE, LAND, LIFT, SIN, SPEED, TOUCH
+from scratchpad.movement import COS, FRAME_RATE, LAND, LIFT, PRESS, SIN, SPEED, TOUCH
 
 RATE = 32_000  # samples per second
 HOP = RATE // FRAME_RATE  # one frame of movement per step of the spectrogram
@@ -40,6 +41,9 @@ class Settings:
     brightening: torch.Tensor  # (batch,) octaves the spectrum shifts up per doubling of speed
     grain: torch.Tensor  # (batch,) how much friction depends on direction, 0 to 1
     grain_angle: torch.Tensor  # (batch,) direction in which friction is strongest
+    flutter: torch.Tensor  # (batch,) changes in loudness that the movement doesn't explain
+    shimmer: torch.Tensor  # (batch,) the same for tone colour, in narrow bands of frequency
+    lasting: torch.Tensor  # (batch,) seconds that each of these changes lasts
     tap_decay: torch.Tensor  # (batch,) seconds for a tap to fade by 60 dB
     lift_level: torch.Tensor  # (batch,) loudness of lifting compared with landing
     echo_level: torch.Tensor  # (batch,)
@@ -76,14 +80,19 @@ def wobble(batch: int, strength: float, rng: torch.Generator, bumps: int = 6) ->
 def random_settings(batch: int, rng: torch.Generator) -> Settings:
     """Recording conditions drawn from broad ranges.
 
-    The tilts and the clarity cover most of what texture.py measures in 287 real pen clips.
+    The tilts and the clarity cover most of what texture.py measures in 287 real pen clips. Taps,
+    flutter, shimmer and how loudness follows speed are centred on what
+    experiments/real_movement.py finds in real capitals with known movement.
     """
     f = octaves(rng.device)[None]
     one = (batch, 1)
     friction = uniform(-9, 4, one, rng) * f.clamp(min=-1) + wobble(batch, 5, rng)
     friction = friction - friction.amax(1, keepdim=True)
-    tap = -uniform(3, 10, one, rng) * (f - uniform(-3, 0, one, rng)).clamp(min=0)
-    tap = tap + wobble(batch, 5, rng) + uniform(-10, 15, one, rng)
+    # A dull thud: at 3 kHz rarely louder than the writing, below 1 kHz often much louder. Half of
+    # all people put the pen down without a sound.
+    thud = uniform(4, 16, one, rng) * (1.5 - torch.maximum(f, uniform(-2.5, 0, one, rng)))
+    tap = uniform(-25, 5, one, rng) + thud + wobble(batch, 4, rng)
+    tap = tap - 200 * (torch.rand(one, generator=rng, device=rng.device) < 0.5)
     background = -uniform(1, 10, one, rng) * f + wobble(batch, 4, rng)
     compressed = torch.rand(batch, generator=rng, device=rng.device) < 0.15
     return Settings(
@@ -92,12 +101,15 @@ def random_settings(batch: int, rng: torch.Generator) -> Settings:
         background=background,
         clarity=uniform(8, 45, (batch,), rng),
         cutoff=torch.where(compressed, uniform(3.0, 4.0, (batch,), rng), HIGHEST_OCTAVE + 1),
-        loudness_power=uniform(0.6, 1.6, (batch,), rng),
-        brightening=uniform(0.0, 0.7, (batch,), rng),
+        loudness_power=uniform(0.1, 1.1, (batch,), rng),
+        brightening=uniform(0.0, 0.6, (batch,), rng),
         grain=uniform(0.0, 0.5, (batch,), rng),
         grain_angle=uniform(0, 2 * torch.pi, (batch,), rng),
-        tap_decay=uniform(0.02, 0.12, (batch,), rng),
-        lift_level=uniform(-25, -5, (batch,), rng),
+        flutter=uniform(0, 5, (batch,), rng),
+        shimmer=uniform(0, 6, (batch,), rng),
+        lasting=uniform(0.04, 0.12, (batch,), rng),
+        tap_decay=uniform(0.03, 0.2, (batch,), rng),
+        lift_level=uniform(-40, -10, (batch,), rng),
         echo_level=uniform(-35, -12, (batch,), rng),
         echo_decay=uniform(0.1, 0.5, (batch,), rng),
     )
@@ -113,8 +125,25 @@ def fading(events: torch.Tensor, seconds: torch.Tensor) -> torch.Tensor:
     return torch.fft.irfft(spread, size)[..., :frames].clamp(min=0)
 
 
-def power(movement: torch.Tensor, s: Settings) -> torch.Tensor:
-    """Expected sound power at each (batch, point, frame), before the randomness of noise."""
+def waver(points: int, frames: int, lasting: torch.Tensor, rng: torch.Generator) -> torch.Tensor:
+    """Random ups and downs with a spread of 1, (batch, points, frames).
+
+    `lasting` is the time from one level to the next, for each sample in the batch.
+    """
+    position = torch.arange(frames, device=lasting.device) / (lasting * FRAME_RATE)[:, None]
+    count = int(position.max()) + 2
+    levels = torch.randn((len(lasting), points, count), generator=rng, device=lasting.device)
+    below = position.long()[:, None].expand(-1, points, -1)
+    share = position[:, None] - below
+    between = levels.gather(2, below) * (1 - share) + levels.gather(2, below + 1) * share
+    return 1.5**0.5 * between  # halfway between two random levels, there is less variation
+
+
+def power(movement: torch.Tensor, s: Settings, uneven: torch.Tensor | float = 0.0) -> torch.Tensor:
+    """Expected sound power at each (batch, point, frame), before the randomness of noise.
+
+    `uneven` is added to the level of the friction, in dB.
+    """
     speed = movement[..., SPEED] * movement[..., TOUCH]
     doublings = torch.log2(speed.clamp(min=0.5) / REFERENCE_SPEED)
 
@@ -130,10 +159,10 @@ def power(movement: torch.Tensor, s: Settings) -> torch.Tensor:
 
     direction = movement[..., COS] * torch.cos(s.grain_angle)[:, None]
     direction = direction + movement[..., SIN] * torch.sin(s.grain_angle)[:, None]
-    loudness = 20 * torch.log10(1 + s.grain[:, None] * direction)
+    loudness = 20 * torch.log10(1 + s.grain[:, None] * direction) + movement[..., PRESS]
     loudness = loudness + 20 * math.log10(2) * s.loudness_power[:, None] * doublings
     moving = speed > 0.5
-    out = 10 ** ((friction + loudness[:, None]) / 10) * moving[:, None]
+    out = 10 ** ((friction + loudness[:, None] + uneven) / 10) * moving[:, None]
 
     # Set the background so that the average writing stands out by `clarity` in its clearest
     # frequency. Below 500 Hz doesn't count, because rumble usually hides the pen there.
@@ -157,7 +186,9 @@ def render(movement: torch.Tensor, s: Settings, rng: torch.Generator) -> torch.T
     window = torch.hann_window(FFT, device=movement.device)
     noise = torch.randn((batch, frames * HOP), generator=rng, device=movement.device)
     spectrum = torch.stft(noise, FFT, HOP, window=window, return_complex=True)
-    gain = (points_to_bins(movement.device) @ power(movement, s)).sqrt()
+    uneven = s.flutter[:, None, None] * waver(1, frames, s.lasting, rng)
+    uneven = uneven + s.shimmer[:, None, None] * waver(POINTS, frames, s.lasting, rng)
+    gain = (points_to_bins(movement.device) @ power(movement, s, uneven)).sqrt()
     gain = torch.cat([gain, gain[..., -1:]], dim=-1)  # stft returns one frame more than we have
     audio = torch.istft(spectrum * gain, FFT, HOP, window=window, length=frames * HOP)
     return audio / audio.abs().amax(1, keepdim=True).clamp(min=1e-8)
