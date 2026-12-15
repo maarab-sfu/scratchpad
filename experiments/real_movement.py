@@ -113,7 +113,9 @@ def where_is_the_gap(letters: list[Letter], names: list[str], device="cuda", rou
         return render(torch.from_numpy(movement).to(device)[None], settings, rng)[0].cpu().numpy()
 
     real = hear(models, (x.audio for x in letters), tree, capitals, gate=False)
-    synthetic = [hear(models, map(play, letters), tree, capitals) for _ in range(rounds)]
+    synthetic = [
+        hear(models, map(play, letters), tree, capitals, gate=False) for _ in range(rounds)
+    ]
     out = {}
     for style in ("all", *STYLES):
         pick = torch.tensor([style in ("all", x.style) for x in letters], device=device)

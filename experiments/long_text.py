@@ -63,7 +63,8 @@ def capitals(names: list[str]) -> tuple[np.ndarray, list]:
     tree = WordTree(list(string.ascii_uppercase), "cpu")
     models = [load_model(name, "cpu") for name in names]
     clips = (letter_audio(r.path) for r in letters)
-    return hear(models, clips, tree, string.ascii_uppercase).numpy(), letters
+    # Ungated, as when results/long_text.json was made.
+    return hear(models, clips, tree, string.ascii_uppercase, gate=False).numpy(), letters
 
 
 def pools(scores: np.ndarray, letters: list, style: str | None = None) -> dict:

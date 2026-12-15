@@ -71,6 +71,8 @@ The download also fetches 16 public-domain books and GPT-2 small (about 550 MB),
 
 ## More detail
 
+- [Report](docs/report.md) ([PDF](docs/report.pdf)): the method, every result and its limits, written up like a short paper
+- [Decision log](docs/decisions.md): every choice that could change a number, dated, with its evidence
 - [Plan](docs/PLAN.md): the research question, ground rules and steps
 - [Data](docs/DATA.md): datasets, licences and credits
 - [Research brief](docs/research-brief.md): earlier work and the thinking behind the project

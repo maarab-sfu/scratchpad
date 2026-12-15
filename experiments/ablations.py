@@ -50,7 +50,8 @@ def measure(name: str) -> dict:
         model, alphabet = load_model(name), string.ascii_uppercase
         letters = [r for r in recordings() if r.kind == "capital"]
         tree = WordTree(list(alphabet), "cuda")
-        scores = hear([model], (letter_audio(r.path) for r in letters), tree, alphabet)
+        # Ungated, as when results/ablations.json was made.
+        scores = hear([model], (letter_audio(r.path) for r in letters), tree, alphabet, gate=False)
         truth = torch.tensor([alphabet.index(r.text) for r in letters], device=scores.device)
         words = read_words([model], capital_words(), alphabet, {"length known": [(TRUST, 0)]})
         out = {

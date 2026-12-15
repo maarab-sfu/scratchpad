@@ -1,51 +1,51 @@
 {
   "models": [
-    "hand4k-0",
-    "hand4k-1",
-    "hand4k-2"
+    "final4k-0",
+    "final4k-1",
+    "final4k-2"
   ],
   "all": {
     "letters": 55,
-    "real": 0.76,
-    "real, gated": 1.11,
-    "vocoded": 0.66,
-    "vocoded, blurred": 0.24,
-    "vocoded, quiet gaps": 1.07,
-    "vocoded, flat strokes": 0.21,
-    "vocoded, both": 0.37,
-    "synthetic": 0.99
+    "real": 0.77,
+    "real, gated": 1.0,
+    "vocoded": 0.67,
+    "vocoded, blurred": 0.22,
+    "vocoded, quiet gaps": 1.01,
+    "vocoded, flat strokes": 0.18,
+    "vocoded, both": 0.29,
+    "synthetic": 1.28
   },
   "standard": {
     "letters": 17,
-    "real": 0.51,
-    "real, gated": 1.23,
-    "vocoded": 0.42,
-    "vocoded, blurred": 1.09,
-    "vocoded, quiet gaps": 0.94,
-    "vocoded, flat strokes": 0.77,
-    "vocoded, both": 1.51,
-    "synthetic": 1.21
+    "real": 0.52,
+    "real, gated": 1.01,
+    "vocoded": 0.51,
+    "vocoded, blurred": 1.05,
+    "vocoded, quiet gaps": 0.86,
+    "vocoded, flat strokes": 0.7,
+    "vocoded, both": 1.3,
+    "synthetic": 1.27
   },
   "cursive": {
     "letters": 22,
-    "real": 1.21,
-    "real, gated": 1.34,
-    "vocoded": 1.14,
-    "vocoded, blurred": 0.18,
-    "vocoded, quiet gaps": 1.46,
-    "vocoded, flat strokes": 0.18,
-    "vocoded, both": 0.18,
-    "synthetic": 0.91
+    "real": 1.24,
+    "real, gated": 1.22,
+    "vocoded": 1.2,
+    "vocoded, blurred": 0.16,
+    "vocoded, quiet gaps": 1.37,
+    "vocoded, flat strokes": 0.15,
+    "vocoded, both": 0.16,
+    "synthetic": 1.5
   },
   "retrace": {
     "letters": 16,
     "real": 0.62,
-    "real, gated": 0.87,
-    "vocoded": 0.48,
+    "real, gated": 0.83,
+    "vocoded": 0.42,
     "vocoded, blurred": 0.0,
-    "vocoded, quiet gaps": 0.8,
-    "vocoded, flat strokes": 0.03,
-    "vocoded, both": 0.06,
-    "synthetic": 0.91
+    "vocoded, quiet gaps": 0.79,
+    "vocoded, flat strokes": 0.01,
+    "vocoded, both": 0.02,
+    "synthetic": 1.11
   }
 }

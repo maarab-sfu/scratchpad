@@ -75,7 +75,7 @@ On single lowercase letters it names 16 of 69 (37 in its top five) and hears 0.8
 
 ## After step 4: what misleads the model
 
-Rebuilding each real capital from its loudness alone, with fresh noise, leaves the model hearing as little as before (0.66 bits per letter against 0.76). Turning down the sound between strokes raises it to 1.07 ([results](../results/sound_gap.json)). So the trouble is not the texture of real pen sound but what is heard while the pen is in the air: the hand, the paper and the room.
+Rebuilding each real capital from its loudness alone, with fresh noise, leaves the model hearing as little as before (0.67 bits per letter against 0.77). Turning down the sound between strokes raises it to 1.01 ([results](../results/sound_gap.json)). So the trouble is not the texture of real pen sound but what is heard while the pen is in the air: the hand, the paper and the room.
 
 Two fixes were tried on all 67 capitals, three seeds each ([results](../results/gate_and_hand.json)):
 
